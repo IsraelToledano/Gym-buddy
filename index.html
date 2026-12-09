@@ -1788,7 +1788,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v138";
+const APP_VERSION="v139";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2741,7 +2741,8 @@ function renderSession(){
     if(swTrade&&!uskip)tags.push('<span class="tg swp">✱ Trade-off swap</span>');
     const rankInner=uskip?"–":((ex.abs&&!pastCap)?"★":((dn===total&&total>0)?"✓":(i+1)));const exp=(openIdx===i);
     const prs=exPRs(name);let topHtml="",statsHtml="",trendBtnHtml="";
-    const targetBadge=(ex.reps&&ex.reps!=="to failure")?`<span class="target-badge">Target ${ex.reps} reps</span>`:"";
+    const tSets=plannedSets(name);
+    const targetBadge=`<span class="target-badge">Target ${tSets} sets${ex.reps&&ex.reps!=="to failure"?` · ${ex.reps} reps`:""}</span>`;
     const nVal=(NOTES[name]||"");
     if(exp){
       const prevInfo=lastLogInfo(name);const prevSets=prevInfo?prevInfo.sets:null;
@@ -3721,6 +3722,12 @@ function collapseAndAdvance(i,kind){
   setTimeout(run,kind==="skip"?360:3000);
 }
 /* ---------------- post-exercise volume insight ---------------- */
+/* Planned sets for an exercise in today's session. A swapped-in exercise
+   keeps the slot it replaced (Preacher curl in for Machine bicep curl → 4). */
+function plannedSets(name){
+  const base=(CUR&&CUR.swapOf&&CUR.swapOf[name])||name;
+  if(CUR&&isOneOff(CUR.day)){const o=ONEOFF.ex.find(x=>x[0]===base);if(o)return o[1];}
+  const d=(CUR&&planDef(CUR.day,base))||NAME_INDEX[base]||NAME_INDEX[name];return d&&d.sets?d.sets:3;}
 function computeExVolumeInsight(name){
   const ex=NAME_INDEX[name];const log=CUR.ex[name];if(!log)return null;
   const started=log.sets.some(s=>setComplete(ex,s));
