@@ -868,6 +868,68 @@
   .kv.sub{padding-left:10px;font-size:12.5px}
   .kv span{color:var(--ink-dim)}
   .kv b.ok{color:var(--green)}
+
+  /* ---- v140 cardio card ---- */
+  .ex.cdx .rank{border-color:var(--teal);color:var(--teal)}
+  .ex.cdx.done .rank{background:var(--green);border-color:var(--green);color:#10210f}
+  .ex.cdx.cdlive>.ex-btn{border-color:rgba(84,185,168,.6)}
+  .tg.cd{background:rgba(84,185,168,.12);color:var(--teal);border:1px solid rgba(84,185,168,.35)}
+  .tg.cd.live{background:var(--teal);color:#0d1f1c;border-color:var(--teal)}
+  .cd-mini{display:block;height:4px;border-radius:3px;background:var(--line);margin-top:7px;width:150px;max-width:100%;overflow:hidden}
+  .cd-mini i{display:block;height:100%;background:var(--teal);border-radius:3px}
+  .ex.cdx .setcount small{font-size:11px;color:var(--ink-faint);font-weight:600}
+  .goal-badge.cdg{white-space:normal;flex:0 1 auto;line-height:1.35}
+  .cdl{background:var(--card-hi);border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;margin:2px 0 12px}
+  .cdl .row1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .cdl .big{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:52px;line-height:1;color:var(--teal);font-variant-numeric:tabular-nums}
+  .cdl .of{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:22px;color:var(--ink-faint);white-space:nowrap}
+  .cdl.over .of{color:var(--green)}
+  .cdl.paused .big{color:var(--ink-faint)}
+  .cdl .bar{position:relative;height:10px;border-radius:6px;background:var(--line);margin:12px 0 6px}
+  .cdl .bar i{position:absolute;top:0;bottom:0;border-radius:6px}
+  .cdl .bar .b1{left:0;background:var(--teal)}
+  .cdl .bar .b2{background:var(--green);border-radius:0 6px 6px 0}
+  .cdl.over .bar .b1{border-radius:6px 0 0 6px}
+  .cdl .bar .gm{position:absolute;top:-4px;width:2px;height:18px;margin-left:-1px;background:var(--ink-dim);border-radius:1px}
+  .cdl .lgd{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-faint)}
+  .cdl.over .lgd .r{color:var(--green);font-weight:700}
+  .cdl .pace{margin-top:9px;font-size:13px;color:var(--ink-dim);line-height:1.45}
+  .cdl .pace b{color:var(--ink)}
+  .cd-k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;margin:2px 0 6px}
+  .cdgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 8px}
+  .cdgrid.n1,.cdgrid.n2,.cdgrid.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cdgrid .f{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 10px;min-width:0}
+  .cdgrid .f:focus-within{border-color:var(--amber);box-shadow:0 0 0 3px rgba(242,135,46,.25)}
+  .cdgrid .k{display:block;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-faint);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cdgrid .vrow{display:flex;align-items:baseline;gap:4px}
+  .cdgrid .cdin{width:100%;min-width:0;background:none;border:none;outline:none;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:22px;font-weight:600;color:var(--green);padding:2px 0 0;-webkit-appearance:none;border-radius:0}
+  .cdgrid .cdin::placeholder{color:var(--ink-faint);opacity:.5}
+  .cdgrid small{font-size:11.5px;color:var(--ink-faint);font-weight:600;flex:none}
+  .cd-cmphint{font-size:11.5px;color:var(--ink-faint);margin:0 0 4px;line-height:1.4}
+  .cdpr{color:var(--amber-bright);font-weight:700}
+  .cd-bigstart{width:100%;background:var(--teal);color:#0d1f1c;border:none;border-radius:14px;padding:15px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:23px;letter-spacing:.04em;text-transform:uppercase;margin:4px 0 6px}
+  .cd-hint{font-size:12px;color:var(--ink-faint);text-align:center;line-height:1.4}
+  .btnrow .cd-fin{margin-left:auto;background:var(--amber);color:#1a120a;border:none;border-radius:9px;padding:6px 14px;font-weight:700;font-size:12px;flex:none;white-space:nowrap}
+  .addrow{display:flex;gap:8px;margin-top:10px}
+  .addrow .tool-btn{flex:1;padding:12px 8px}
+  .tool-btn.cdadd{color:var(--teal);border-color:rgba(84,185,168,.45)}
+  .cd-dock .timer .cdsub{font-size:12px}
+  .cd-dock .timer .cdsub.ov{color:var(--green);font-weight:700}
+  .cd-dock .timer.paused .count{color:var(--ink-faint)}
+  #dock.up ~ #cardioBarMount .cd-dock{display:none}
+  body.typing .cd-dock{visibility:hidden}
+  body.kp-open .cd-dock{display:none}
+  .cd-solo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin-top:12px}
+  .cdtog button{padding:9px 2px;font-size:13.5px}
+  .cdfix{background:none;border:1px solid currentColor;color:inherit;border-radius:7px;padding:2px 7px;font-size:11px;font-weight:700;margin-left:4px}
+  .cd-foot{font-size:12px;color:var(--ink-faint);margin-top:10px;line-height:1.45}
+  /* the running-cardio dock: Ask button rides above it; on the tabs it sits above the tab bar */
+  body.cd-on .ask-fab{bottom:calc(150px + env(safe-area-inset-bottom))}
+  body.cd-on.ov-open .ask-fab{bottom:calc(14px + env(safe-area-inset-bottom))}
+  body.cd-on.tabs:not(.in-session):not(.ov-open) .ask-fab{bottom:calc(196px + env(safe-area-inset-bottom))}
+  body.tabs:not(.in-session) .cd-dock{bottom:calc(57px + env(safe-area-inset-bottom))}
+  body.tabs:not(.in-session) .cd-dock .dock-in{padding-bottom:8px}
+  body.cd-on.tabs:not(.in-session) .wrap{padding-bottom:calc(240px + env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -1788,7 +1850,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v139";
+const APP_VERSION="v140";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2317,11 +2379,8 @@ function openHistorySession(idx){
   document.getElementById("overlayMount").innerHTML=html;
 }
 function cardioHistCardHtml(c){
-  const icon={Stairs:"🪜",Elliptical:"🚲",Walk:"🚶",Tennis:"🎾"}[c.type]||"🏃";
-  const bits=[`${c.duration} min`];
-  if(c.floors)bits.push(`${c.floors} floors`);
-  if(c.hr)bits.push(`${c.hr} bpm`);
-  if(c.rpe)bits.push(`RPE ${c.rpe}`);
+  const icon=cdIcon(c.type);
+  const bits=[cdRecBits(c)];
   const k=cardioKcal(c);if(k)bits.push(`~${k} kcal`);
   return `<div class="cardio-hist-card"><div class="ch-top"><div class="ch-name">${icon} ${esc(c.type)}</div></div><div style="color:var(--ink-faint);font-size:12.5px;margin-top:4px">${bits.join(" · ")}</div></div>`;
 }
@@ -2388,10 +2447,12 @@ function renderTrain(summary){
   html+=`</div>`;
   { const live=!!(CUR&&isOneOff(CUR.day));const nEx=oneOffList().length;
     html+=`<button class="day-btn oneoff-tile${live?" live":""}" onclick="previewOneOff()"><div class="oo-ic">1×</div><div><div class="code"><b>ONE-OFF</b> <span class="oo-nm">· ${esc(ONEOFF.name)}</span></div><div class="ct" style="margin-top:2px">${live?"In progress — tap to resume":`Off the rotation · ${nEx} exercises, lighter sets`}</div></div></button>`; }
-  html+=`<button class="day-btn cardio-tile" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:14px;text-align:left" onclick="startCardioLog(null)">
+  { const lv=CARDIO_LIVE&&!cdLiveHere(),st=SETTINGS.cdSoloType||CARDIO_FINISHER.type,g=cdGoal(st),l=cdLast(st);
+    const core=`${g.min} min${g.floors?` · ${g.floors} floors`:""}${g.dist?` · ${g.dist} km`:""}`;
+    html+=`<button class="day-btn cardio-tile" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:14px;text-align:left" onclick="openCardioSolo()">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2 8 4-16 2 8h6"/></svg>
-    <div><div class="code"><b>CARDIO</b></div><div class="ct" style="margin-top:2px">${CARDIO_LIVE?"Cardio in progress — tap to view":"Log a standalone cardio session"}</div></div>
-  </button>`;
+    <div><div class="code"><b>CARDIO</b> <span class="oo-nm">· on its own</span></div><div class="ct" style="margin-top:2px">${lv?`${cdIcon(CARDIO_LIVE.type)} ${esc(CARDIO_LIVE.type)} in progress — tap to view`:`${cdIcon(st)} ${esc(st)} · 🎯 ${core}${l?` · last ${daysAgoTxt(l.date)}`:""}`}</div></div>
+  </button>`; }
   html+=`<div class="section-h">Other activity</div><div class="tennis-box"><button class="tool-btn" style="width:100%" onclick="openTennisLog()">🎾 Log tennis session</button>`;
   if(TENNIS.length){
     const recentT=TENNIS.slice().sort((a,b)=>b.date-a.date).slice(0,4);
@@ -2401,7 +2462,7 @@ function renderTrain(summary){
   if(CARDIO.length){
     const recentC=CARDIO.slice().sort((a,b)=>b.date-a.date).slice(0,4);
     const cdIcon={Stairs:"🪜",Elliptical:"🚲",Walk:"🚶",Tennis:"🎾"};
-    html+=`<div class="tennis-box" style="margin-top:10px"><div style="font-size:12px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:8px">Recent cardio</div><div class="tennis-recent">`+recentC.map(c=>`<div class="rsess"><span class="rd">${cdIcon[c.type]||"🏃"} ${esc(c.type)} · ${fmtDate(c.date)} · ${c.duration} min${c.rpe?" · RPE "+c.rpe:""}${c.floors?" · "+c.floors+" floors":""}${c.hr?" · "+c.hr+" bpm":""}${cardioKcal(c)?" · ~"+cardioKcal(c)+" kcal":""}</span><button class="tdel" onclick="deleteCardio(${c.date})" aria-label="delete">×</button></div>`).join("")+`</div></div>`;
+    html+=`<div class="tennis-box" style="margin-top:10px"><div style="font-size:12px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.08em;font-weight:600;margin-bottom:8px">Recent cardio</div><div class="tennis-recent">`+recentC.map(c=>`<div class="rsess"><span class="rd">${cdIcon[c.type]||"🏃"} ${esc(c.type)} · ${fmtDate(c.date)} · ${cdRecBits(c)}${cardioKcal(c)?" · ~"+cardioKcal(c)+" kcal":""}</span><button class="tdel" onclick="deleteCardio(${c.date})" aria-label="delete">×</button></div>`).join("")+`</div></div>`;
   }
   app.innerHTML=html;
 }
@@ -2685,7 +2746,7 @@ function renderCoach(){
 function jsq(s){return String(s).replace(/\\/g,"\\\\").replace(/'/g,"\\'");}
 
 let openIdx=-1;
-function setOpenIdx(i){openIdx=i;if(CUR){CUR.openIdx=i;saveCur();}}
+function setOpenIdx(i){openIdx=i;if(CUR){CUR.openIdx=i;if(i>=0)CUR.cdOpen=null;saveCur();}}
 const DRAG_SVG='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>';
 const SWAP_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
 function renderSession(){
@@ -2706,8 +2767,10 @@ function renderSession(){
   const AL=computeAlerts();
   html+=priGroupsHtml(AL.priority);
   if(false&&AL.stretch.length){const muscles=[...new Set(AL.stretch.map(st=>st.muscle))];html+=alertHtml("str",0,`<b>Stretch goals</b> (optional) — ${AL.priority.some(p=>p.level===2)?"after the must-todays, ":""}do these if you have the energy:${AL.stretch.map(st=>`<br>✱ <b>${esc(st.name)}</b> · ${esc(st.muscle)} ${st.v}/${st.tot} → +${st.add}`).join("")}`,muscles);}
-  html+=`<div class="list" id="exList">${cardioInlineHtml()}`;
+  const cds=cdSlots();let cdSeen=0;
+  html+=`<div class="list" id="exList">`;
   names.forEach((name,i)=>{
+    cds.filter(s=>s.pos===i).forEach(s=>{cdSeen++;html+=cdCardHtml(s,i+cdSeen,CUR.cdOpen===s.id);});
     const ex=NAME_INDEX[name];
     const log=CUR.ex[name];const total=log.sets.length;const dn=log.sets.filter(s=>setComplete(ex,s)).length;
     const uskip=!!log.skipped;
@@ -2739,7 +2802,7 @@ function renderSession(){
     if((NOTES[ex.n]||"").trim())tags.push('<span class="tg note">📝 note</span>');
     const swBase=CUR.swapOf&&CUR.swapOf[name],swTrade=swBase?swapTradeoff(swBase,name):null;
     if(swTrade&&!uskip)tags.push('<span class="tg swp">✱ Trade-off swap</span>');
-    const rankInner=uskip?"–":((ex.abs&&!pastCap)?"★":((dn===total&&total>0)?"✓":(i+1)));const exp=(openIdx===i);
+    const rankInner=uskip?"–":((ex.abs&&!pastCap)?"★":((dn===total&&total>0)?"✓":(i+1+cdSeen)));const exp=(openIdx===i);
     const prs=exPRs(name);let topHtml="",statsHtml="",trendBtnHtml="";
     const tSets=plannedSets(name);
     const targetBadge=`<span class="target-badge">Target ${tSets} sets${ex.reps&&ex.reps!=="to failure"?` · ${ex.reps} reps`:""}</span>`;
@@ -2776,7 +2839,8 @@ function renderSession(){
     const hlHtml=`<div id="hl-${i}">${liveVB?renderHighlightBadge(liveVB):""}</div>`;
     html+=`<div class="${cls.join(" ")}" id="ex-${i}" data-name="${name}"><div class="ex-btn" role="button" tabindex="0" aria-expanded="${exp}" onclick="toggleEx(${i})" onkeydown="if(event.key==='Enter')toggleEx(${i})"><span class="drag-handle" data-idx="${i}" aria-label="drag to reorder" onclick="event.stopPropagation()">${DRAG_SVG}</span><span class="rank">${rankInner}</span><span><span class="ex-name">${ex.n}</span>${tags.length?`<span class="tags">${tags.join("")}</span>`:""}</span><span class="ex-right">${swapOpts.length?`<button class="swap-btn" onclick="event.stopPropagation();openSwap(${i})" aria-label="swap exercise">${SWAP_SVG}</button>`:""}<span class="setcount">${uskip?"Skipped":`<b>${dn}</b>/${total}`}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></div><div class="ex-body"><div class="inner"><div class="panel">${exp?animHtml(ex.n):""}${topHtml}<div class="setgrid">${rows}</div>${hlHtml}<div id="ef-${i}">${effortHtml(i)}</div><button class="addset" onclick="addSet(${i})">+ Add set</button><div style="margin-top:14px">${statsHtml}</div><div class="btnrow"><button class="formtog skiptog${uskip?" active":""}" onclick="event.stopPropagation();toggleSkipEx(${i})">${uskip?"↺ Undo":"⤼ Skip"}</button><button class="formtog" onclick="toggleCues(this)">Cues ▾</button>${trendBtnHtml}${noteBtnHtml}</div><div class="cues">${cues}</div>${noteBlock}</div></div></div></div>`;
   });
-  html+=`</div><button class="tool-btn" style="width:100%;margin-top:10px" onclick="openAddExercise()">+ Add exercise</button>${cardioFinisherHtml()}<div class="finishbar"><button class="btn ghost" onclick="discardSession()">Discard</button><button class="btn primary" onclick="finishSession()">Finish &amp; save</button></div>`;
+  cds.filter(s=>s.pos==null||s.pos>=names.length).forEach(s=>{cdSeen++;html+=cdCardHtml(s,names.length+cdSeen,CUR.cdOpen===s.id);});
+  html+=`</div><div class="addrow"><button class="tool-btn" onclick="openAddExercise()">+ Add exercise</button><button class="tool-btn cdadd" onclick="cdAdd()">+ Add cardio</button></div><div class="finishbar"><button class="btn ghost" onclick="discardSession()">Discard</button><button class="btn primary" onclick="finishSession()">Finish &amp; save</button></div>`;
   document.body.classList.add("in-session");
   traceNote("render");NEED_MEMO=null;
   app.innerHTML=html;tickClock();attachDragHandlers();initExImg();kpAfterRender();
@@ -3133,20 +3197,33 @@ async function deleteTennis(date){
   renderHome();
 }
 
-/* ---------------- cardio log (live start/stop timer) ----------------
-   Cardio runs fully independently of a lift session (CUR) — you can have
-   both going at once. State is persisted with a real startedAt timestamp
-   (not a running counter) so the elapsed time is correct even after the
-   app reloads or is closed and reopened. */
+/* ---------------- cardio (v140) ----------------
+   Cardio is a card in the workout list, like an exercise: a goal, last time,
+   a live timer with a progress bar that keeps counting past the goal, what the
+   machine shows (floors or distance, level, heart rate), pace against last time
+   and your best, and a trend. CUR.cardio holds the session's cardio cards
+   {id,type,pos,skipped,userPos}: pos = how many exercise cards sit above it,
+   null = at the end. The running timer is CARDIO_LIVE — a real startedAt plus
+   pause bookkeeping, so it survives reloads; a finished one is a CARDIO record
+   tied back to its card by sessionStart + slot. Cardio on its own uses the same
+   card on a page of its own. */
 let CARDIO_LIVE=null;
 const CD_TYPES=[["Stairs","🪜"],["Elliptical","🚲"],["Walk","🚶"],["Tennis","🎾"]];
+const CD_ICON={Stairs:"🪜",Elliptical:"🚲",Walk:"🚶",Tennis:"🎾"};
+const cdIcon=t=>CD_ICON[t]||"🏃";
+const CD_GOAL_MIN={Stairs:15,Elliptical:15,Walk:20,Tennis:60};
+// What each machine shows you, in card order. Level = the speed/resistance you set on it.
+const CD_FIELDS={Stairs:["floors","level","hr"],Elliptical:["dist","level","hr"],Walk:["dist","hr"],Tennis:[]};
+const CD_FMETA={duration:{k:"Time",u:"min",im:"numeric"},floors:{k:"Floors",u:"",im:"numeric"},dist:{k:"Distance",u:"km",im:"decimal"},level:{k:"Level",u:"",im:"numeric"},hr:{k:"Heart rate",u:"bpm",im:"numeric"}};
+EX_IMG.Stairs=["Step_Mill__0.jpg","Step_Mill__1.jpg"];EX_IMG.Elliptical=["Elliptical_Trainer__0.jpg","Elliptical_Trainer__1.jpg"];
+const CARDIO_FINISHER={type:"Stairs",min:"15",note:"Steady pace"};
 /* ---------------- calorie estimate ----------------
    kcal = MET x bodyweight(kg) x hours (Compendium of Physical Activities).
    Lifting uses MET 4.5 over the session's lifting time (rest periods included —
    the MET already averages them in); cardio attached to the session is
-   subtracted from that time and counted with its own MET, scaled by RPE
-   when logged. Needs PROFILE.weightKg — without it we don't guess. */
-const CARDIO_FINISHER={type:"Stairs",min:"10\u201315",note:"Steady pace, RPE 6\u20137"};
+   subtracted from that time and counted with its own MET (older entries
+   logged an effort score, which still scales theirs). Needs PROFILE.weightKg —
+   without it we don't guess. */
 const CD_MET={Stairs:9.0,Elliptical:5.0,Walk:4.3,Tennis:7.3};
 const LIFT_MET=4.5;
 function bodyKg(){const w=parseFloat(PROFILE&&PROFILE.weightKg);return w>0?w:null;}
@@ -3162,133 +3239,286 @@ function sessionKcal(rec){
   return{total:lift+cardio,lift,cardio,liftMin:Math.round(liftMin),cdMin};
 }
 function kcalLineHtml(k){
-  if(!k)return `<div class="kcal-line"><span class="fl">\ud83d\udd25</span><span>Add your weight in <b>Profile</b> to see calories burned</span></div>`;
-  return `<div class="kcal-line"><span class="fl">\ud83d\udd25</span><span><b>~${k.total} kcal</b> burned <span class="kb">\u00b7 lifting ~${k.lift}${k.cardio?` \u00b7 cardio ~${k.cardio}`:""}</span></span></div>`;
+  if(!k)return `<div class="kcal-line"><span class="fl">🔥</span><span>Add your weight in <b>Profile</b> to see calories burned</span></div>`;
+  return `<div class="kcal-line"><span class="fl">🔥</span><span><b>~${k.total} kcal</b> burned <span class="kb">· lifting ~${k.lift}${k.cardio?` · cardio ~${k.cardio}`:""}</span></span></div>`;
 }
-function cardioFinisherHtml(){
-  const plus=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`;
-  if(CARDIO_LIVE)return `<button class="inline-add" onclick="openCardioLive()">${plus}Cardio in progress \u2014 tap to view</button>`;
-  const done=CUR&&CUR.start!=null?CARDIO.filter(c=>c.sessionStart===CUR.start):[];
-  if(done.length){
-    const rows=done.map(c=>{const ic=(CD_TYPES.find(t=>t[0]===c.type)||["","\ud83c\udfc3"])[1];const k=cardioKcal(c);return `<div class="cf-done">\u2713 ${ic} ${esc(c.type)} \u00b7 ${c.duration} min${k?` \u00b7 ~${k} kcal`:""}</div>`;}).join("");
-    return `<div class="cd-finisher done"><div class="cf-l"><div class="cf-k">Cardio finisher</div>${rows}</div><button class="cf-more" onclick="startCardioLog(CUR.day)">+ More</button></div>`;
+
+/* ---- numbers ---- */
+const r2=x=>Math.round(x*100)/100;
+const cdMins=c=>c.sec?c.sec/60:c.duration;                                                 // exact time when the timer logged it
+function cdPace(c){return c&&c.floors>0&&c.duration>0?c.floors/cdMins(c):null;}            // floors per minute
+function cdSpeed(c){return c&&c.dist>0&&c.duration>0?c.dist/(cdMins(c)/60):null;}          // km/h
+// A stairs entry saved as "1 min" with 50+ floors means the timer was stopped early.
+// It stays in history, but is left out of pace, goals and anything else built on time.
+function cdSlip(c){const p=cdPace(c);return c.type==="Stairs"&&p!=null&&p>6;}
+const cdHrOk=h=>h>=40&&h<=220;
+const cdUsable=c=>!cdSlip(c)&&c.duration>=3;
+function cdRecs(type,before){return CARDIO.filter(c=>c.type===type&&(before==null||c.date<before)).sort((a,b)=>a.date-b.date);}
+function cdLast(type,before){const r=cdRecs(type,before).filter(cdUsable);return r[r.length-1]||null;}
+function cdLastWith(type,k,before){const r=cdRecs(type,before).filter(c=>cdUsable(c)&&c[k]>0&&(k!=="hr"||cdHrOk(c.hr)));return r[r.length-1]||null;}
+function cdHrZone(){const a=parseInt(PROFILE&&PROFILE.age,10);if(!(a>12&&a<100))return null;const m=220-a;return[Math.round(m*.7),Math.round(m*.8)];}
+// Goal = a fixed time, a little more than last time's pace inside it (+0.1 floor/min on
+// the stairs, +0.1 km on distance machines), last time's level, and heart rate in zone 3
+// (70–80% of 220 − age). `before` = the goal as it stood before a given session.
+function cdGoal(type,before){
+  const g={min:CD_GOAL_MIN[type]||15};
+  if(type==="Stairs"){const l=cdLastWith(type,"floors",before);if(l){g.lastPace=cdPace(l);g.pace=g.lastPace+0.1;g.floors=Math.round(g.min*g.pace);}}
+  if(type==="Elliptical"||type==="Walk"){const l=cdLastWith(type,"dist",before);if(l){g.dist=Math.round((g.min*l.dist/cdMins(l)+0.1)*10)/10;g.kpm=g.dist/g.min;}}
+  if(type==="Stairs"||type==="Elliptical"){const l=cdLastWith(type,"level",before);if(l)g.level=l.level;}
+  if(type!=="Tennis"){const z=cdHrZone();if(z)g.hr=z;}
+  return g;}
+function cdGoalTxt(g){const b=[`${g.min} min`];if(g.floors)b.push(`${g.floors} floors`);if(g.dist)b.push(`${g.dist} km`);if(g.level)b.push(`level ${g.level}`);if(g.hr)b.push(`HR ${g.hr[0]}–${g.hr[1]}`);return b.join(" · ");}
+function cdRecBits(c){const b=[`${c.duration} min`];if(c.floors)b.push(`${c.floors} floors`);if(c.dist)b.push(`${c.dist} km`);if(c.level)b.push(`level ${c.level}`);if(c.hr&&cdHrOk(c.hr))b.push(`${c.hr} bpm`);return b.join(" · ");}
+function cdBests(type,before){const r=cdRecs(type,before);if(!r.length)return null;const ok=r.filter(cdUsable);const b={longest:Math.max(...r.map(c=>c.duration||0))};
+  const f=r.filter(c=>c.floors>0);if(f.length)b.floors=Math.max(...f.map(c=>c.floors));
+  const p=ok.filter(c=>c.floors>0).map(cdPace);if(p.length)b.pace=Math.max(...p);
+  const d=r.filter(c=>c.dist>0);if(d.length)b.dist=Math.max(...d.map(c=>c.dist));
+  const s=ok.filter(c=>c.dist>0).map(cdSpeed);if(s.length)b.speed=Math.max(...s);
+  return b;}
+
+/* ---- live timer ---- */
+function cdElapsedMs(){const L=CARDIO_LIVE;if(!L)return 0;return Math.max(0,(L.pausedAt||Date.now())-L.startedAt-(L.pausedMs||0));}
+const fmtMS=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+":"+String(s%60).padStart(2,"0");};
+function cdElapsedStr(){return fmtMS(cdElapsedMs());}
+function cdLiveHere(){return !!(CARDIO_LIVE&&CUR&&CUR.start!=null&&CARDIO_LIVE.sessionStart===CUR.start);}
+function cdRecMs(r){return r.sec?r.sec*1000:r.duration*60000;}
+// Up to the goal the bar fills toward it; past it the goal becomes a marker and the extra
+// time shows green on the right — going over never looks "full and stuck".
+function cdGeo(ms,gm){if(ms<=gm)return{b1:ms/gm*100,b2:0};const k=gm/ms*100;return{b1:k,b2:100-k};}
+const cdClock=ts=>new Date(ts).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+function cdTagTxt(ms,gm){return CARDIO_LIVE&&CARDIO_LIVE.pausedAt?"Ⅱ Cardio · paused":ms>=gm?"● Cardio · goal hit":"● Cardio · running";}
+function cdLgR(ms,gm,o){if(o.paused)return"Paused";return ms>=gm?`+${fmtMS(ms-gm)} over goal`:o.done?`${fmtMS(gm-ms)} short of goal`:`${fmtMS(gm-ms)} to go`;}
+function cdPaceTxt(g,ms,paused){
+  if(paused)return"Paused — the clock is stopped. Resume to carry on.";
+  if(ms>=g.min*60000)return`Goal time done — the timer keeps going. Everything past ${g.min}:00 is logged.`;
+  if(g.floors)return`To hit ${g.floors} floors, be at <b>~${Math.round(g.pace*ms/60000)} floors</b> on the machine now.`;
+  if(g.dist)return`To hit ${g.dist} km, be at <b>~${(g.kpm*ms/60000).toFixed(2)} km</b> on the machine now.`;
+  return`Steady pace — the timer keeps going past ${g.min}:00.`;}
+
+/* ---- the session's cardio cards ---- */
+function cdSlots(){
+  if(!CUR)return[];
+  if(!Array.isArray(CUR.cardio)){
+    CUR.cardio=[{id:"cf",type:CARDIO_FINISHER.type,pos:null}];
+    // A workout started before v140: hook cardio already done / running up to a card.
+    const done=CUR.start!=null?CARDIO.filter(c=>c.sessionStart===CUR.start&&!c.slot):[];
+    let free=true;
+    done.forEach(c=>{let s;if(free){s=CUR.cardio[0];s.type=c.type;free=false;}else{s={id:"c"+c.date,type:c.type,pos:null};CUR.cardio.push(s);}
+      c.slot=s.id;if(c.seqIndex!=null)s.pos=c.seqIndex;});
+    if(done.length)sset("cardio",CARDIO);
+    saveCur();
   }
-  const f=CARDIO_FINISHER;const ic=(CD_TYPES.find(t=>t[0]===f.type)||["","\ud83c\udfc3"])[1];
-  return `<div class="cd-finisher"><div class="cf-l"><div class="cf-k">Cardio finisher</div><div class="cf-n">${ic} ${f.type} \u00b7 ${f.min} min</div><div class="cf-s">${f.note}</div></div><button class="cf-go" onclick="startCardioLog(CUR.day)">\u25b6 Start</button></div>`;
-}
-function cdElapsedMs(){return CARDIO_LIVE?Date.now()-CARDIO_LIVE.startedAt:0;}
-function cdElapsedStr(){const e=cdElapsedMs();const m=Math.floor(e/60000),s=Math.floor((e%60000)/1000);return m+":"+String(s).padStart(2,"0");}
-function cardioInlineHtml(){
-  if(!CARDIO_LIVE||!CUR||CARDIO_LIVE.day!==CUR.day||CARDIO_LIVE.sessionStart!==CUR.start)return"";
-  const icon=(CD_TYPES.find(t=>t[0]===CARDIO_LIVE.type)||["","🏃"])[1];
-  return `<div class="cardio-inline" id="cardioInlineCard" onclick="openCardioLive()"><div class="lbl">${icon} <b>${esc(CARDIO_LIVE.type)}</b> — cardio running<br><span class="time" id="cardioInlineTime">${cdElapsedStr()}</span></div><button class="fin" onclick="event.stopPropagation();finishCardioLive()">Finish</button></div>`;
-}
+  if(cdLiveHere()&&!CUR.cardio.some(s=>s.id===CARDIO_LIVE.slot)){
+    let s=CUR.cardio.find(x=>!x.skipped&&!cdRecFor(x));
+    if(!s){s={id:"cl"+CARDIO_LIVE.startedAt,type:CARDIO_LIVE.type,pos:null};CUR.cardio.push(s);}
+    s.type=CARDIO_LIVE.type;if(CARDIO_LIVE.seqIndex!=null)s.pos=CARDIO_LIVE.seqIndex;
+    CARDIO_LIVE.slot=s.id;sset("cardioLive",CARDIO_LIVE);saveCur();
+  }
+  return CUR.cardio;}
+function cdRecFor(s){return CUR&&CUR.start!=null?CARDIO.find(c=>c.sessionStart===CUR.start&&c.slot===s.id)||null:null;}
+// How many cardio cards render above exercise i — keeps the card numbers in sequence.
+function cdBeforeN(i){return CUR&&Array.isArray(CUR.cardio)?CUR.cardio.filter(s=>s.pos!=null&&s.pos<=i&&s.pos<CUR.order.length).length:0;}
+const cdWhereNow=()=>CUR.order.filter(n=>exProgressGroup(n)<2).length; // right after what you've done
+function cdCardHtml(s,rank,open){
+  const live=cdLiveHere()&&CARDIO_LIVE.slot===s.id,R=live?null:cdRecFor(s),sk=!!s.skipped&&!live&&!R;
+  const g=cdGoal(s.type,R?R.date:null),gm=g.min*60000,ms=live?cdElapsedMs():R?cdRecMs(R):0,over=ms>=gm;
+  const cls=["ex","cdx"];if(sk)cls.push("uskip");else if(R)cls.push("done");else if(live)cls.push("partial","cdlive");
+  const tag=sk?`<span class="tg sk">Skipped</span>`:live?`<span class="tg cd live" id="cdtag">${cdTagTxt(ms,gm)}</span>`:R?`<span class="tg cd">Cardio${over?" · goal hit":""}</span>`:`<span class="tg cd">Cardio · ${g.min} min</span>`;
+  const mini=live&&!open?`<span class="cd-mini"><i id="cdMini" style="width:${Math.min(100,ms/gm*100)}%"></i></span>`:"";
+  const count=sk?"Skipped":`<b${live?' id="cdCount"':""}>${Math.floor(ms/60000)}</b>/${g.min}<small> min</small>`;
+  const swap=(!live&&!R&&!sk)?`<button class="swap-btn" onclick="event.stopPropagation();cdSwap('${s.id}')" aria-label="switch cardio machine">${SWAP_SVG}</button>`:"";
+  return `<div class="${cls.join(" ")}" id="cd-${s.id}" data-name="__cd:${s.id}"><div class="ex-btn" role="button" tabindex="0" aria-expanded="${open}" onclick="toggleCd('${s.id}')" onkeydown="if(event.key==='Enter')toggleCd('${s.id}')"><span class="drag-handle" aria-label="drag to reorder" onclick="event.stopPropagation()">${DRAG_SVG}</span><span class="rank">${R?"✓":sk?"–":rank}</span><span><span class="ex-name">${cdIcon(s.type)} ${esc(s.type)}</span><span class="tags">${tag}</span>${mini}</span><span class="ex-right">${swap}<span class="setcount">${count}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></div><div class="ex-body"><div class="inner"><div class="panel cdpan">${open?cdPanelHtml({id:s.id,type:s.type,live,rec:R,skipped:s.skipped}):""}</div></div></div></div>`;}
+function cdImgHtml(t){const f=EX_IMG[t];if(!f)return"";return `<div class="exanim" data-ex="${t}"><img class="exframe" src="${EXIMG_BASE}${f[0]}" alt="${t}" loading="lazy" decoding="async" data-f0="${EXIMG_BASE}${f[0]}" data-f1="${EXIMG_BASE}${f[1]}"></div>`;}
+// The card's body — shared by the workout list and the cardio-on-its-own page.
+function cdPanelHtml(c){
+  const t=c.type,R=c.rec,L=c.live?CARDIO_LIVE:null,before=R?R.date:null;
+  const g=cdGoal(t,before),last=cdLast(t,before);
+  let h="";
+  if(!L)h+=cdImgHtml(t);
+  h+=`<div class="targetrow"><span class="goal-badge cdg">🎯 Goal ${cdGoalTxt(g)}</span>${last?`<span class="lasttime">Last: <b>${cdRecBits(last)}</b> <span class="ago">(${daysAgoTxt(last.date)})</span></span>`:`<span class="lasttime">First ${esc(t.toLowerCase())} session here — it sets the baseline.</span>`}</div>`;
+  if(c.skipped&&!L&&!R)return h+`<div class="btnrow"><button class="formtog skiptog active" onclick="cdSkip('${c.id}')">↺ Undo skip</button></div>`;
+  if(L){h+=cdTimeBlockHtml(cdElapsedMs(),g,{live:1,paused:!!L.pausedAt,started:L.startedAt});h+=cdFieldsHtml(t,L.vals||{},false,g,"L");h+=`<div id="cdCmp" data-type="${t}">${cdCmpHtml(t,"L")}</div>`;}
+  else if(R){h+=cdTimeBlockHtml(cdRecMs(R),g,{done:R.date});h+=cdFieldsHtml(t,R,true,g,R.date);h+=`<div id="cdCmp" data-type="${t}">${cdCmpHtml(t,R.date)}</div>`;}
+  else h+=`<button class="cd-bigstart" onclick="cdStart('${c.id}')">▶ Start ${esc(t.toLowerCase())}</button><div class="cd-hint">The timer keeps going past the goal — every extra minute is logged.${c.solo?"":" On another machine? ⇄ switches it."}</div>`;
+  h+=cdBestsHtml(t,cdBests(t));
+  const trend=CARDIO.some(x=>x.type===t)?`<button class="trendbtn" onclick="openCdTrend('${t}',${c.solo?1:0})">Trend ›</button>`:"";
+  if(L)h+=`<div class="btnrow"><button class="formtog" onclick="cdPause()">${L.pausedAt?"▶ Resume":"Ⅱ Pause"}</button>${trend}<button class="cd-fin" onclick="cdFinish()">■ Finish</button></div>`;
+  else if(R)h+=`<div class="btnrow">${trend}<button class="formtog skiptog" onclick="cdDelete(${R.date})">✕ Delete</button></div>`;
+  else h+=`<div class="btnrow">${c.solo?"":`<button class="formtog skiptog" onclick="cdSkip('${c.id}')">⤼ Skip</button>`}${trend}</div>`;
+  return h;}
+function cdTimeBlockHtml(ms,g,o){const gm=g.min*60000,over=ms>=gm,geo=cdGeo(ms,gm),id=x=>o.live?` id="${x}"`:"";
+  return `<div class="cdl${over?" over":""}${o.paused?" paused":""}"${id("cdLive")}><div class="row1"><span class="big"${id("cdBig")}>${fmtMS(ms)}</span><span class="of"${id("cdOf")}>${over?`goal ${g.min}:00 ✓`:`/ ${g.min}:00`}</span></div>
+    <div class="bar"><i class="b1"${id("cdB1")} style="width:${geo.b1}%"></i><i class="b2"${id("cdB2")} style="left:${geo.b1}%;width:${geo.b2}%"></i><b class="gm"${id("cdGm")} style="left:${geo.b1}%;${over?"":"display:none"}"></b></div>
+    <div class="lgd"><span>${o.done?`Saved ${cdClock(o.done)}`:`Started ${cdClock(o.started)}`}</span><span class="r"${id("cdLgR")}>${cdLgR(ms,gm,o)}</span></div>
+    ${o.live?`<div class="pace" id="cdPaceTxt">${cdPaceTxt(g,ms,!!o.paused)}</div>`:""}</div>`;}
+function cdFieldsHtml(t,vals,withDur,g,tg){
+  const ks=(withDur?["duration"]:[]).concat(CD_FIELDS[t]||[]);if(!ks.length)return"";
+  const lh=cdLastWith(t,"hr",withDur?vals.date:null);
+  const ph={duration:g.min,floors:g.floors||"",dist:g.dist||"",level:g.level||"",hr:lh?lh.hr:""};
+  const tgq=tg==="L"?"'L'":tg;
+  return `<div class="cd-k">From the machine${withDur?"":" — fill in any time"}</div><div class="cdgrid n${ks.length}">${ks.map(k=>{const m=CD_FMETA[k];const v=vals[k]!=null&&vals[k]!==""?vals[k]:"";
+    return `<label class="f"><span class="k">${m.k}</span><span class="vrow"><input class="cdin" type="text" inputmode="${m.im}" autocomplete="off" value="${v}" placeholder="${ph[k]}" oninput="cdField(${tgq},'${k}',this.value)" onkeydown="if(event.key==='Enter')this.blur()" aria-label="${m.k}">${m.u?`<small>${m.u}</small>`:""}</span></label>`;}).join("")}</div>`;}
+let cdLT=null,cdRT=null;
+function cdField(tg,k,v){
+  const s=String(v).replace(",",".").trim();const n=k==="dist"?parseFloat(s):parseInt(s,10);const val=n>0?(k==="dist"?r2(n):n):null;
+  if(tg==="L"){const L=CARDIO_LIVE;if(!L)return;L.vals=L.vals||{};L.vals[k]=val;if(k==="floors"||k==="dist")L.vals[k+"At"]=cdElapsedMs();clearTimeout(cdLT);cdLT=setTimeout(()=>sset("cardioLive",CARDIO_LIVE),400);}
+  else{const r=CARDIO.find(c=>c.date===tg);if(!r)return;if(k==="duration"){if(!val)return;r.duration=val;delete r.sec;}else r[k]=val;clearTimeout(cdRT);cdRT=setTimeout(()=>sset("cardio",CARDIO),400);}
+  const box=document.getElementById("cdCmp");if(box)box.innerHTML=cdCmpHtml(box.dataset.type,tg);}
+function cdMinTxt(m){const r=Math.round(m*2)/2;return (r%1?Math.floor(r)+"½":r)+" min";}
+// Pace now vs last time vs best — the cardio version of a lifting card's volume bars.
+function cdCmpHtml(t,tg){
+  if(t==="Tennis")return"";
+  const isSt=t==="Stairs";let cur=null,min=0,before=null;
+  if(tg==="L"){const L=CARDIO_LIVE;if(!L)return"";const v=L.vals||{};const k=isSt?"floors":"dist";
+    if(v[k]){min=(v[k+"At"]||cdElapsedMs())/60000;if(min>=1)cur=isSt?v.floors/min:v.dist/(min/60);}}
+  else{const r=CARDIO.find(c=>c.date===tg);if(!r)return"";before=r.date;min=cdRecMs(r)/60000;cur=cdUsable(r)?(isSt?cdPace(r):cdSpeed(r)):null;}
+  const unit=isSt?"floors/min":"km/h",what=isSt?"floors":"distance";
+  if(cur==null)return `<div class="cd-cmphint">Type the ${what} from the machine to see your pace against last time.</div>`;
+  const pl=cdLastWith(t,isSt?"floors":"dist",before);const prev=pl?(isSt?cdPace(pl):cdSpeed(pl)):null;
+  const bb=cdBests(t,before);const best=bb?(isSt?bb.pace:bb.speed):null;
+  const mx=Math.max(cur,prev||0,best||0)||1;
+  const pct=prev?Math.round((cur/prev-1)*100):null;const dir=pct==null||pct>0?"up":pct<0?"down":"flat";
+  const fmt=x=>isSt?r2(x):round1(x),pr=best!=null&&cur>best+1e-9;
+  const row=(l,cls,v)=>`<div class="ph-bar-row"><span class="lbl">${l}</span><div class="ph-bar-track"><div class="ph-bar-fill ${cls}" style="width:${Math.max(2,Math.round(v/mx*100))}%"></div></div></div>`;
+  return `<div class="persist-highlight cdcmp"><div class="ph-vol">${tg==="L"?`Pace · first ${cdMinTxt(min)}`:"Pace"}: <b>${fmt(cur)} ${unit}</b>${prev?` vs ${fmt(prev)} last time → <span class="pct ${dir}">${pct>=0?"+":""}${pct}%</span>`:""}${pr?` · <span class="cdpr">🏆 best yet</span>`:""}</div><div class="ph-bars">${row("Now","now "+dir,cur)}${prev?row("Last","prev",prev):""}${best?row("Best","best",best):""}</div></div>`;}
+function cdBestsHtml(t,b){if(!b)return"";const it=[];
+  if(t==="Stairs"){if(b.floors)it.push(["top","Best floors",b.floors,""]);if(b.pace)it.push(["vol","Best pace",r2(b.pace),"/min"]);}
+  if(t==="Elliptical"||t==="Walk"){if(b.dist)it.push(["top","Farthest",b.dist,"km"]);if(b.speed)it.push(["vol","Fastest",round1(b.speed),"km/h"]);}
+  it.push(["e1","Longest",b.longest,"min"]);
+  return `<div style="margin-top:12px"><div class="prstrip">${it.map(([c,l,v,u])=>`<div class="pr ${c}"><div class="lab">${l}</div><div class="val">${v}${u?` <small>${u}</small>`:""}</div></div>`).join("")}</div></div>`;}
+
+/* ---- actions ---- */
+function cdScrollTo(id){const el=document.getElementById("cd-"+id);if(!el)return;const sh=app.querySelector(".shead");const off=(sh?sh.getBoundingClientRect().height:0)+6;window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-off),behavior:"auto"});}
+function toggleCd(id){if(!CUR)return;const open=CUR.cdOpen===id?null:id;openIdx=-1;CUR.openIdx=-1;CUR.cdOpen=open;saveCur();renderSession();if(open)cdScrollTo(id);}
+async function cdStart(id){
+  if(CARDIO_LIVE){await showAlert(`${CARDIO_LIVE.type} is already running — finish it first.`);return;}
+  if(id==="solo"){const t=SOLO.type||SETTINGS.cdSoloType||CARDIO_FINISHER.type;SOLO.rec=null;
+    CARDIO_LIVE={startedAt:Date.now(),type:t,day:null,sessionStart:null,seqIndex:null,slot:"solo",vals:{}};}
+  else{const s=(CUR&&CUR.cardio||[]).find(x=>x.id===id);if(!s)return;
+    markSessionStarted();touchActivity();
+    if(!s.userPos)s.pos=cdWhereNow(); // it sits where you are in the workout
+    CARDIO_LIVE={startedAt:Date.now(),type:s.type,day:CUR.day,sessionStart:CUR.start,seqIndex:s.pos,slot:s.id,vals:{}};
+    CUR.cdOpen=id;openIdx=-1;CUR.openIdx=-1;saveCur();}
+  await sset("cardioLive",CARDIO_LIVE);requestWake();cdRerender();
+  if(id!=="solo")cdScrollTo(id);}
+function cdPause(){const L=CARDIO_LIVE;if(!L)return;if(L.pausedAt){L.pausedMs=(L.pausedMs||0)+(Date.now()-L.pausedAt);L.pausedAt=null;}else L.pausedAt=Date.now();sset("cardioLive",L);cdRerender();}
+function cdPlusMin(){const L=CARDIO_LIVE;if(!L)return;L.startedAt-=60000;sset("cardioLive",L);updateCdLive();}
+async function cdFinish(){
+  const L=CARDIO_LIVE;if(!L)return;
+  const a=document.activeElement;if(isField(a))a.blur();
+  const ms=cdElapsedMs();
+  if(ms<60000&&!(await showConfirm("Less than a minute on the clock — save it anyway?",{okLabel:"Save",cancelLabel:"Keep going"})))return;
+  if(CARDIO_LIVE!==L)return;
+  clearTimeout(cdLT);
+  const sec=Math.round(ms/1000),v=L.vals||{};
+  const rec={date:Date.now(),type:L.type,duration:Math.max(1,Math.round(sec/60)),sec,hr:v.hr||null,floors:v.floors||null,level:v.level||null,dist:v.dist||null,day:L.day,sessionStart:L.sessionStart,seqIndex:L.seqIndex,slot:L.slot};
+  if(L.type==="Tennis"){rec.hr=rec.floors=rec.level=rec.dist=null;}
+  const here=cdLiveHere();
+  if(here){touchActivity();const s=(CUR.cardio||[]).find(x=>x.id===L.slot);if(s)rec.seqIndex=s.pos==null?CUR.order.length:Math.min(s.pos,CUR.order.length);CUR.cdOpen=L.slot;saveCur();}
+  else{SOLO.rec=rec.date;SOLO.type=rec.type;}
+  CARDIO.push(rec);await sset("cardio",CARDIO);
+  CARDIO_LIVE=null;await sset("cardioLive",null);
+  cdRerender();}
+async function cdDelete(date){if(!(await showConfirm("Delete this cardio session?")))return;CARDIO=CARDIO.filter(c=>c.date!==date);await sset("cardio",CARDIO);if(SOLO.rec===date)SOLO.rec=null;cdRerender();}
+function cdSkip(id){const s=(CUR&&CUR.cardio||[]).find(x=>x.id===id);if(!s)return;s.skipped=!s.skipped;if(s.skipped&&CUR.cdOpen===id)CUR.cdOpen=null;touchActivity();saveCur();renderSession();}
+async function cdSwap(id){const s=(CUR&&CUR.cardio||[]).find(x=>x.id===id);if(!s)return;const opts=CD_TYPES.map(t=>t[0]).filter(t=>t!==s.type);
+  const k=await showChoice(`Swap ${s.type}`,"Pick the machine you're on — its own goal and history come with it.",opts.map(t=>cdIcon(t)+" "+t));if(k==null)return;
+  s.type=opts[k];saveCur();renderSession();}
+async function cdAdd(){if(!CUR)return;const opts=CD_TYPES.map(t=>t[0]);
+  const k=await showChoice("Add cardio","It goes in right after what you've done so far — drag it anywhere.",opts.map(t=>cdIcon(t)+" "+t));if(k==null)return;
+  const s={id:"c"+Date.now(),type:opts[k],pos:cdWhereNow()};cdSlots().push(s);CUR.cdOpen=s.id;openIdx=-1;CUR.openIdx=-1;saveCur();renderSession();cdScrollTo(s.id);}
+// Whatever screen is up, show the new cardio state on it.
+function cdRerender(){
+  renderCardioBar();
+  if(document.getElementById("cdSolo")){renderCardioSolo();return;}
+  if(document.querySelector("#overlayMount .overlay"))return;
+  if(document.getElementById("exList")){if(CUR)renderSession();return;}
+  renderHome();}
+
+/* ---- dock: the running cardio, on every screen ---- */
 function renderCardioBar(){
   const m=document.getElementById("cardioBarMount");if(!m)return;
+  document.body.classList.toggle("cd-on",!!CARDIO_LIVE);
   if(!CARDIO_LIVE){m.innerHTML="";return;}
-  const icon=(CD_TYPES.find(t=>t[0]===CARDIO_LIVE.type)||["","🏃"])[1];
-  m.innerHTML=`<div class="cardio-bar" onclick="openCardioLive()"><div class="lbl">${icon} <b>Cardio running</b><br><span class="time">${cdElapsedStr()}</span></div><button class="fin" onclick="event.stopPropagation();finishCardioLive()">Finish</button></div>`;
-}
-setInterval(()=>{
-  if(!CARDIO_LIVE)return;
-  renderCardioBar();
-  const liveEl=document.getElementById("cdLiveTime");if(liveEl)liveEl.textContent=cdElapsedStr();
-  const inlineEl=document.getElementById("cardioInlineTime");if(inlineEl)inlineEl.textContent=cdElapsedStr();
-},1000);
-function startCardioLog(attachDay){
-  if(CARDIO_LIVE){openCardioLive();return;} // already one running — don't start a second
-  closeOverlay();
-  const html=`<div class="overlay"><div class="ov-head"><button class="bk" onclick="closeOverlay()" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ti"><span>${attachDay?"Added to "+attachDay:"Quick log"}</span>🏃 Cardio session</div></div><div class="ov-body">
-    <div class="cd-label" style="margin-top:4px">Type</div>
-    <div class="cd-type-row" id="cdType">${CD_TYPES.map(([n,ic],i)=>`<button type="button" class="cd-type-btn${i===0?" sel":""}" data-v="${n}" onclick="setCdType(this);toggleCdStartRpe()"><span class="ic">${ic}</span>${n}</button>`).join("")}</div>
-    <div id="cdStartRpeWrap">
-      <div class="cd-label">Intensity (RPE) <span class="optional-tag">optional — can set at the end instead</span></div>
-      <div class="rpe-row" id="cdRpe">${Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="rpe-btn" data-v="${n}" onclick="setCdRpe(this)">${n}</button>`).join("")}</div>
-    </div>
-    <button class="btn primary" style="width:100%;margin-top:22px" onclick="startCardioLive('${attachDay||""}')">▶ Start</button>
-  </div></div>`;
-  document.getElementById("overlayMount").innerHTML=html;
-}
-function toggleCdStartRpe(){const t=document.querySelector("#cdType button.sel");const w=document.getElementById("cdStartRpeWrap");if(w)w.style.display=(t&&t.dataset.v==="Tennis")?"none":"";}
-function setCdType(btn){document.querySelectorAll("#cdType button").forEach(b=>b.classList.remove("sel"));btn.classList.add("sel");}
-function setCdRpe(btn){document.querySelectorAll("#cdRpe button").forEach(b=>b.classList.remove("sel"));btn.classList.add("sel");}
-async function startCardioLive(attachDay){
-  attachDay=attachDay||null;
-  const typeBtn=document.querySelector("#cdType button.sel");
-  const type=typeBtn?typeBtn.dataset.v:"Walk";
-  const rpeBtn=document.querySelector("#cdRpe button.sel");
-  const attachedToLiveSession=!!(attachDay&&CUR&&CUR.day===attachDay);
-  // seqIndex = how many exercises were already finished (done or skipped) at
-  // the moment cardio started — not just CUR.order's length, which stays
-  // constant through the session — so history can splice it in where it
-  // actually happened rather than always at the end.
-  const doneCount=attachedToLiveSession?CUR.order.filter(n=>{const log=CUR.ex[n];const d=NAME_INDEX[n];return log.skipped||log.sets.filter(s=>setComplete(d,s)).length===log.sets.length;}).length:null;
-  if(attachedToLiveSession){markSessionStarted();touchActivity();}
-  CARDIO_LIVE={startedAt:Date.now(),type,rpe:type==="Tennis"?null:(rpeBtn?parseInt(rpeBtn.dataset.v,10):null),day:attachDay,sessionStart:attachedToLiveSession?CUR.start:null,seqIndex:doneCount};
-  await sset("cardioLive",CARDIO_LIVE);
-  closeOverlay();renderCardioBar();
-  if(CUR)renderSession();else renderHome();
-}
+  if(!document.getElementById("cdDock"))m.innerHTML=`<div class="timer-dock up cd-dock" id="cdDock"><div class="dock-in"><div class="timer" id="cdTimer"><div class="tr1" onclick="openCardioLive()"><div class="ctx"><span id="cdDkCtx"></span><br><span class="cdsub" id="cdDkSub"></span></div><div class="count" id="cdDkCount"></div></div><div class="bar"><div class="barfill" id="cdDkBar"></div></div><div class="ctrls"><button onclick="cdPlusMin()">+1 min</button><button id="cdDkPause" onclick="cdPause()">Pause</button><button class="done" onclick="cdFinish()">Finish</button></div></div></div></div>`;
+  updateCdLive();}
+function updateCdLive(){
+  const L=CARDIO_LIVE;if(!L)return;
+  const g=cdGoal(L.type),gm=g.min*60000,ms=cdElapsedMs(),over=ms>=gm,paused=!!L.pausedAt,geo=cdGeo(ms,gm);
+  const set=(id,f)=>{const e=document.getElementById(id);if(e)f(e);};
+  set("cdDkCtx",e=>e.innerHTML=`${cdIcon(L.type)} <b>${esc(L.type)}</b> · goal ${g.min}:00${over?" ✓":""}`);
+  set("cdDkSub",e=>{e.textContent=paused?"Paused":over?`+${fmtMS(ms-gm)} over — still counting`:g.floors?`be at ~${Math.round(g.pace*ms/60000)} floors now`:g.dist?`be at ~${(g.kpm*ms/60000).toFixed(2)} km now`:`${fmtMS(gm-ms)} to go`;e.classList.toggle("ov",over&&!paused);});
+  set("cdDkCount",e=>e.textContent=fmtMS(ms));
+  set("cdDkBar",e=>e.style.width=Math.min(100,ms/gm*100)+"%");
+  set("cdTimer",e=>{e.classList.toggle("go",over);e.classList.toggle("paused",paused);});
+  set("cdDkPause",e=>e.textContent=paused?"Resume":"Pause");
+  set("cdBig",e=>e.textContent=fmtMS(ms));
+  set("cdOf",e=>e.textContent=over?`goal ${g.min}:00 ✓`:`/ ${g.min}:00`);
+  set("cdB1",e=>e.style.width=geo.b1+"%");
+  set("cdB2",e=>{e.style.left=geo.b1+"%";e.style.width=geo.b2+"%";});
+  set("cdGm",e=>{e.style.left=geo.b1+"%";e.style.display=over?"":"none";});
+  set("cdLgR",e=>e.textContent=cdLgR(ms,gm,{paused}));
+  set("cdPaceTxt",e=>e.innerHTML=cdPaceTxt(g,ms,paused));
+  set("cdLive",e=>{e.classList.toggle("over",over);e.classList.toggle("paused",paused);});
+  set("cdCount",e=>e.textContent=Math.floor(ms/60000));
+  set("cdMini",e=>e.style.width=Math.min(100,ms/gm*100)+"%");
+  set("cdtag",e=>e.textContent=cdTagTxt(ms,gm));}
+setInterval(()=>{if(CARDIO_LIVE)updateCdLive();},1000);
+// Tap the dock: jump to the running card, wherever it lives.
 function openCardioLive(){
   if(!CARDIO_LIVE)return;
-  closeOverlay();
-  const icon=(CD_TYPES.find(t=>t[0]===CARDIO_LIVE.type)||["","🏃"])[1];
-  const html=`<div class="overlay"><div class="ov-head"><button class="bk" onclick="closeOverlay()" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ti"><span>In progress</span>🏃 Cardio session</div></div><div class="ov-body">
-    <div class="cd-live-wrap">
-      <div class="cd-live-type">${icon} ${CARDIO_LIVE.type}</div>
-      <div class="cd-live-time" id="cdLiveTime">${cdElapsedStr()}</div>
-      <div style="color:var(--ink-faint);font-size:12.5px">Started ${new Date(CARDIO_LIVE.startedAt).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})}</div>
-    </div>
-    <button class="cd-live-finish" onclick="finishCardioLive()">■ Finish session</button>
-  </div></div>`;
-  document.getElementById("overlayMount").innerHTML=html;
-}
-function finishCardioLive(){
-  if(!CARDIO_LIVE)return;
-  closeOverlay();
-  const isStairs=CARDIO_LIVE.type==="Stairs";
-  const isTennis=CARDIO_LIVE.type==="Tennis";
-  const html=`<div class="overlay"><div class="ov-head"><button class="bk" onclick="closeOverlay()" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ti"><span>${cdElapsedStr()} elapsed</span>Finish cardio</div></div><div class="ov-body">
-    <div class="cd-field" style="margin-top:4px"><div class="cd-label">Duration</div><div class="cd-input-row"><input class="cd-input" id="cdDur" type="number" inputmode="numeric" min="1" value="${Math.max(1,Math.round(cdElapsedMs()/60000))}"><div class="cd-unit">min</div></div></div>
-    <div class="cd-label" style="margin-top:16px">Type</div>
-    <div class="cd-type-row" id="cdType">${CD_TYPES.map(([n,ic])=>`<button type="button" class="cd-type-btn${n===CARDIO_LIVE.type?" sel":""}" data-v="${n}" onclick="setCdType(this);toggleCdDetailFields()"><span class="ic">${ic}</span>${n}</button>`).join("")}</div>
-    <div class="cd-field" id="cdFloorsField" style="${isStairs?"":"display:none"}"><div class="cd-label">Floors climbed <span class="optional-tag">optional</span></div><div class="cd-input-row"><input class="cd-input" id="cdFloors" type="number" inputmode="numeric" placeholder="42"><div class="cd-unit">floors</div></div></div>
-    <div id="cdMetricsFields" style="${isTennis?"display:none":""}">
-      <div class="cd-field"><div class="cd-label">Avg Heart Rate <span class="optional-tag">optional</span></div><div class="cd-input-row"><input class="cd-input" id="cdHr" type="number" inputmode="numeric" placeholder="140"><div class="cd-unit">bpm</div></div></div>
-      <div class="cd-field"><div class="cd-label">Intensity (RPE) <span class="optional-tag">optional</span></div><div class="rpe-row" id="cdRpe">${Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="rpe-btn${CARDIO_LIVE.rpe===n?" sel":""}" data-v="${n}" onclick="setCdRpe(this)">${n}</button>`).join("")}</div></div>
-    </div>
-    <button class="btn primary" style="width:100%;margin-top:20px" onclick="saveCardioFinish(false)">Save Cardio Session</button>
-    <button class="tool-btn" style="width:100%;margin-top:8px" onclick="saveCardioFinish(true)">Save without details</button>
-  </div></div>`;
-  document.getElementById("overlayMount").innerHTML=html;
-}
-function toggleCdDetailFields(){
-  const t=document.querySelector("#cdType button.sel");const v=t&&t.dataset.v;
-  const f=document.getElementById("cdFloorsField");if(f)f.style.display=(v==="Stairs")?"":"none";
-  const m=document.getElementById("cdMetricsFields");if(m)m.style.display=(v==="Tennis")?"none":"";
-}
-async function saveCardioFinish(skipDetails){
-  // The timer is only a default — you often forget to stop it, or start it late.
-  const durEl=document.getElementById("cdDur");const durTyped=durEl?parseInt(durEl.value,10):NaN;
-  const durMin=durTyped>0?durTyped:Math.max(1,Math.round(cdElapsedMs()/60000));
-  const typeBtn=document.querySelector("#cdType button.sel");
-  const type=typeBtn?typeBtn.dataset.v:CARDIO_LIVE.type;
-  let floors=null,hr=null,rpe=CARDIO_LIVE.rpe||null;
-  if(!skipDetails&&type!=="Tennis"){
-    const floorsEl=document.getElementById("cdFloors");if(floorsEl)floors=parseInt(floorsEl.value,10)||null;
-    const hrEl=document.getElementById("cdHr");hr=parseInt(hrEl.value,10)||null;
-    const rpeBtn=document.querySelector("#cdRpe button.sel");rpe=rpeBtn?parseInt(rpeBtn.dataset.v,10):rpe;
-  }
-  if(type==="Tennis"){floors=null;hr=null;rpe=null;} // duration is the only metric for tennis
-  // Cardio done as part of the workout counts as activity up to when it ended
-  // (its start + the minutes you confirm), not when you got round to saving it.
-  if(CUR&&CARDIO_LIVE.sessionStart!=null&&CARDIO_LIVE.sessionStart===CUR.start){touchActivity(Math.min(Date.now(),CARDIO_LIVE.startedAt+durMin*60000));saveCur();}
-  CARDIO.push({date:Date.now(),type,duration:durMin,hr,rpe,floors,day:CARDIO_LIVE.day,sessionStart:CARDIO_LIVE.sessionStart,seqIndex:CARDIO_LIVE.seqIndex});
-  await sset("cardio",CARDIO);
-  CARDIO_LIVE=null;await sset("cardioLive",null);
-  closeOverlay();renderCardioBar();
-  if(CUR)renderSession();else renderHome();
-}
+  if(cdLiveHere()){closeOverlay();if(!document.getElementById("exList"))openSession();CUR.cdOpen=CARDIO_LIVE.slot;openIdx=-1;CUR.openIdx=-1;saveCur();renderSession();cdScrollTo(CARDIO_LIVE.slot);}
+  else openCardioSolo();}
+function startCardioLog(attachDay){if(attachDay&&CUR){cdAdd();return;}openCardioSolo();}
+function finishCardioLive(){return cdFinish();}
+
+/* ---- cardio on its own: the same card, on a page ---- */
+let SOLO={type:null,rec:null};
+function openCardioSolo(){SOLO.rec=null;closeOverlay();renderCardioSolo();}
+function cdSoloType(t){SOLO.type=t;SETTINGS.cdSoloType=t;sset("settings",SETTINGS);renderCardioSolo();}
+function cdSoloClose(){SOLO.rec=null;closeOverlay();if(!document.getElementById("exList"))renderHome();}
+function renderCardioSolo(){
+  const live=!!CARDIO_LIVE&&!cdLiveHere();
+  const rec=!live&&SOLO.rec?CARDIO.find(c=>c.date===SOLO.rec)||null:null;
+  const t=live?CARDIO_LIVE.type:rec?rec.type:(SOLO.type||SETTINGS.cdSoloType||CARDIO_FINISHER.type);
+  const chips=(!live&&!rec)?`<div class="cd-type-row cdsolo-types">${CD_TYPES.map(([n,ic])=>`<button type="button" class="cd-type-btn${n===t?" sel":""}" onclick="cdSoloType('${n}')"><span class="ic">${ic}</span>${n}</button>`).join("")}</div>`:"";
+  const sub=live?(CARDIO_LIVE.pausedAt?"Paused":"In progress"):rec?"Saved":"Cardio on its own";
+  const html=`<div class="overlay" id="cdSolo"><div class="ov-head"><button class="bk" onclick="cdSoloClose()" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ti"><span>${sub}</span>${cdIcon(t)} ${esc(t)}</div></div><div class="ov-body">${chips}<div class="cd-solo">${cdPanelHtml({id:"solo",type:t,live,rec,solo:true})}</div>${rec?`<button class="btn primary" style="width:100%;margin-top:14px" onclick="cdSoloClose()">Done</button>`:""}</div></div>`;
+  const y=SCROLLER?SCROLLER.scrollTop:0;const m=document.getElementById("overlayMount");const re=!!document.getElementById("cdSolo");
+  m.innerHTML=html;if(re&&SCROLLER)SCROLLER.scrollTop=y;initExImg();}
+
+/* ---- cardio trend: every session, any metric ---- */
+let cdTrendType=null,cdTrendMetric=null,cdTrendSolo=0;
+const CD_METRICS={Stairs:[["pace","Pace","/min"],["floors","Floors",""],["duration","Minutes","min"],["hr","HR","bpm"],["level","Level",""]],Elliptical:[["dist","Distance","km"],["speed","Speed","km/h"],["duration","Minutes","min"],["hr","HR","bpm"],["level","Level",""]],Walk:[["dist","Distance","km"],["speed","Speed","km/h"],["duration","Minutes","min"],["hr","HR","bpm"]],Tennis:[["duration","Minutes","min"]]};
+function cdVal(c,k){
+  if(k==="pace")return cdUsable(c)&&c.floors>0?r2(cdPace(c)):null;
+  if(k==="speed")return cdUsable(c)&&c.dist>0?round1(cdSpeed(c)):null;
+  if(k==="hr")return cdHrOk(c.hr)?c.hr:null;
+  if(k==="duration")return cdSlip(c)?null:c.duration;
+  return c[k]>0?c[k]:null;}
+function cdMetricsFor(t){const r=cdRecs(t);const ms=(CD_METRICS[t]||[["duration","Minutes","min"]]).filter(([k])=>k==="duration"||r.some(c=>cdVal(c,k)!=null));return ms;}
+function openCdTrend(t,solo){cdTrendType=t;cdTrendSolo=solo?1:0;cdTrendMetric=cdMetricsFor(t)[0][0];renderCdTrend();}
+function setCdMetric(k){cdTrendMetric=k;renderCdTrend();}
+function cdTrendBack(){if(cdTrendSolo)renderCardioSolo();else closeOverlay();}
+function renderCdTrend(){
+  const t=cdTrendType,ms=cdMetricsFor(t),m=ms.find(x=>x[0]===cdTrendMetric)||ms[0],k=m[0];
+  const all=cdRecs(t),now=Date.now(),from=all.length?Math.min(all[0].date,now-30*864e5):now-30*864e5;
+  const pts=all.map(c=>({t:c.date,v:cdVal(c,k)})).filter(p=>p.v!=null);
+  const toggle=`<div class="mtoggle cdtog">${ms.map(x=>`<button class="${x[0]===k?"on":""}" onclick="setCdMetric('${x[0]}')">${x[1]}</button>`).join("")}</div>`;
+  let chart=pts.length?`<div class="chartwrap">${chartSVG(pts,from,now,m[2])}</div>`:`<div class="chartwrap"><div class="chart-note">Nothing logged for this yet.</div></div>`;
+  if(pts.length===1)chart+=`<div class="chart-note" style="padding:10px">One session so far — the line appears once you log a second.</div>`;
+  const best=pts.length?Math.max(...pts.map(p=>p.v)):null;
+  const slips=all.filter(cdSlip).length;
+  const rows=all.slice().reverse().map(c=>{const v=cdVal(c,k);
+    const ctx=c.day&&(PLAN[c.day]||isOneOff(c.day))?`${c.day} · ${esc(dayName(c.day))}`:"On its own";
+    const note=cdSlip(c)?`<div class="rpos pos-late">Timer stopped early — left out of pace. <button class="cdfix" onclick="cdFixMin(${c.date})">Fix minutes</button></div>`:(c.hr&&!cdHrOk(c.hr)?`<div class="rpos pos-ok">Heart rate ${c.hr} looks like a typo — left out.</div>`:"");
+    return `<div class="rsess${v!=null&&v===best?" best":""}"><div class="rd">${fmtDate(c.date)}<div class="rday">${ctx}</div></div><div class="rv">${v!=null?(k==="pace"?v.toFixed(2):v)+(m[2]?" "+m[2]:""):"–"}</div><div class="rsets">${cdRecBits(c)}</div>${note}</div>`;}).join("");
+  const html=`<div class="overlay"><div class="ov-head"><button class="bk" onclick="cdTrendBack()" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ti"><span>${all.length?`All ${all.length} session${all.length===1?"":"s"} · since ${fmtDate(all[0].date)}`:"No sessions yet"}</span>${cdIcon(t)} ${esc(t)}</div></div><div class="ov-body">${toggle}${chart}<div class="recent"><div class="rh">All sessions · ${esc(m[1].toLowerCase())}</div>${rows}</div>${slips?`<div class="cd-foot">${slips} session${slips>1?"s":""} saved with the timer stopped early ${slips>1?"are":"is"} left out of pace. Fix the minutes and ${slips>1?"they":"it"} count again.</div>`:""}</div></div>`;
+  document.getElementById("overlayMount").innerHTML=html;}
+function cdFixMin(date){const r=CARDIO.find(c=>c.date===date);if(!r)return;const mount=document.getElementById("modalMount");
+  mount.innerHTML=`<div class="modal-backdrop"><div class="modal-box"><div class="modal-title">How long was it?</div><div class="modal-msg">${esc(fmtDate(r.date))} · ${esc(cdRecBits(r))} — saved as ${r.duration} min.</div><div class="cd-input-row" style="margin:4px 0 14px"><input class="cd-input" id="cdFixIn" type="text" inputmode="numeric" placeholder="${r.floors?Math.round(r.floors/2.2):15}"><div class="cd-unit">min</div></div><div class="modal-row"><button class="modal-btn ghost" id="mCancel">Cancel</button><button class="modal-btn primary" id="mOk">Save</button></div></div></div>`;
+  document.getElementById("mCancel").onclick=()=>{mount.innerHTML="";};
+  document.getElementById("mOk").onclick=()=>{const v=parseInt(document.getElementById("cdFixIn").value,10);mount.innerHTML="";if(v>0){r.duration=v;delete r.sec;sset("cardio",CARDIO);}renderCdTrend();};}
 async function deleteCardio(date){
   if(!(await showConfirm("Delete this cardio session?")))return;
   CARDIO=CARDIO.filter(c=>c.date!==date);
@@ -3437,7 +3667,7 @@ function lastLogInfo(name){
    keyboard opens (iOS then lifts the page a lot — "focus jumps"). With the
    header at the top, the set rows sit in the upper half of the screen. */
 function scrollExToTop(idx,smooth){
-  const el=app.querySelectorAll(".ex")[idx];if(!el)return;
+  const el=app.querySelectorAll(".ex:not(.cdx)")[idx];if(!el)return;
   const a=document.activeElement;if(KP.open||(a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA")))return; // never fight the keyboard / pad
   const sh=app.querySelector(".shead");const off=(sh?sh.getBoundingClientRect().height:0)+6;
   const top=el.getBoundingClientRect().top+window.scrollY-off;
@@ -3669,7 +3899,7 @@ function setVal(i,j,f,v){const name=CUR.order[i];const ex=NAME_INDEX[name];const
     const efEl=document.getElementById("ef-"+i);if(efEl)efEl.innerHTML=effortHtml(i);
   }
 }
-function refreshExHead(i){const name=CUR.order[i];const ex=NAME_INDEX[name];const sets=CUR.ex[name].sets;const dn=sets.filter(s=>setComplete(ex,s)).length;const total=sets.length;const el=document.getElementById("ex-"+i);if(!el)return;el.classList.toggle("done",dn===total&&total>0);el.classList.toggle("partial",dn>0&&dn<total);const sc=el.querySelector(".setcount");if(sc)sc.innerHTML=`<b>${dn}</b>/${total}`;if(!ex.abs){const rk=el.querySelector(".rank");if(rk)rk.textContent=(dn===total&&total>0)?"✓":(i+1);}}
+function refreshExHead(i){const name=CUR.order[i];const ex=NAME_INDEX[name];const sets=CUR.ex[name].sets;const dn=sets.filter(s=>setComplete(ex,s)).length;const total=sets.length;const el=document.getElementById("ex-"+i);if(!el)return;el.classList.toggle("done",dn===total&&total>0);el.classList.toggle("partial",dn>0&&dn<total);const sc=el.querySelector(".setcount");if(sc)sc.innerHTML=`<b>${dn}</b>/${total}`;if(!ex.abs){const rk=el.querySelector(".rank");if(rk)rk.textContent=(dn===total&&total>0)?"✓":(i+1+cdBeforeN(i));}}
 /* marks an exercise skipped/unskipped; skipping (like completing) gives a
    quick celebratory pop then collapses the card and opens the next
    exercise that still needs attention */
@@ -3706,7 +3936,7 @@ function nextOpenIdx(){
   return -1;
 }
 function collapseAndAdvance(i,kind){
-  const els=app.querySelectorAll(".ex");const btn=els[i]&&els[i].querySelector(".ex-btn");
+  const els=app.querySelectorAll(".ex:not(.cdx)");const btn=els[i]&&els[i].querySelector(".ex-btn");
   if(btn)btn.classList.add(kind==="skip"?"skip-celebrate":"celebrate");
   const name=CUR.order[i];
   if(kind==="done"){const h=computeExVolumeInsight(name);if(h){const toastText=h.prText||(h.pct!=null?`Volume ${h.pct>=0?"+":""}${h.pct}% vs last time`:"Logged");showExToast({icon:h.icon,text:toastText});CUR.ex[name].highlight=h;saveCur();}}
@@ -3978,14 +4208,21 @@ function finishDrag(){
   if(!dragState)return;
   cancelAnimationFrame(dragScrollRaf);
   dragState.exEl.classList.remove("dragging");dragState.list.classList.remove("reordering");
-  const newOrder=[...dragState.list.querySelectorAll(".ex")].map(el=>el.dataset.name);
+  const all=[...dragState.list.querySelectorAll(".ex")].map(el=>el.dataset.name);
+  const newOrder=all.filter(n=>!String(n).startsWith("__cd:"));
   dragState=null;
   if(!CUR)return;
+  // A cardio card's new spot = how many exercise cards now sit above it (the end stays "the end").
+  let cdMoved=false;
+  if(Array.isArray(CUR.cardio)){let k=0;const seq=[];
+    all.forEach(n=>{if(!String(n).startsWith("__cd:")){k++;return;}const s=CUR.cardio.find(x=>"__cd:"+x.id===n);if(!s)return;seq.push(s);
+      const np=k>=newOrder.length?null:k,op=s.pos==null||s.pos>=newOrder.length?null:s.pos;if(np!==op){s.pos=np;s.userPos=true;cdMoved=true;}});
+    if(seq.length===CUR.cardio.length&&seq.some((x,j)=>CUR.cardio[j]!==x)){CUR.cardio=seq;cdMoved=true;}}
   if(JSON.stringify(newOrder)!==JSON.stringify(CUR.order)){
     // Keep the same exercise open after the move instead of collapsing all.
     const openName=openIdx>=0?CUR.order[openIdx]:null;
     CUR.order=newOrder;CUR.userReordered=true;setOpenIdx(openName?newOrder.indexOf(openName):-1);renderSession();
-  }
+  }else if(cdMoved){saveCur();renderSession();}
 }
 
 function recentBoxHtml(i,name){const r=recentExtra(name);const alts=freshSwaps(name);
@@ -4181,18 +4418,20 @@ function protectNudgedExercise(n){
 async function finishSession(){
   removeExToast();
   if(CARDIO_LIVE&&CARDIO_LIVE.sessionStart!=null&&CARDIO_LIVE.sessionStart===CUR.start){
-    const fin=await showConfirm("Your cardio is still running. Finish it first so it counts toward this session?",{okLabel:"Finish cardio",cancelLabel:"Save workout anyway"});
-    if(fin){finishCardioLive();return;}
+    const fin=await showConfirm("Your cardio is still running. Finish it too so it counts toward this session?",{okLabel:"Finish cardio too",cancelLabel:"Leave it running"});
+    if(fin){await cdFinish();if(CARDIO_LIVE)return;}
   }
   const missedMain=isOneOff(CUR.day)?null:CUR.order.find(n=>{const d=NAME_INDEX[n];const lg=CUR.ex[n];return d.main&&!lg.skipped&&lg.sets.filter(s=>setComplete(d,s)).length===0;});
   if(missedMain){
     const proceed=await showConfirm(`You haven't logged ${missedMain} yet — it's today's key lift. Worth getting at least that one in before you finish.`,{okLabel:"Finish anyway",cancelLabel:"Go back to it"});
     if(!proceed){
       const idx=CUR.order.indexOf(missedMain);setOpenIdx(idx);renderSession();
-      const el=app.querySelectorAll(".ex")[idx];if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"});
+      const el=app.querySelectorAll(".ex:not(.cdx)")[idx];if(el)el.scrollIntoView({behavior:"smooth",block:"nearest"});
       return;
     }
   }
+  // History places each cardio where its card sat at the end.
+  if(Array.isArray(CUR.cardio)&&CUR.start!=null){let ch=false;CUR.cardio.forEach(s=>{const r=cdRecFor(s);if(r){const p=s.pos==null?CUR.order.length:Math.min(s.pos,CUR.order.length);if(r.seqIndex!==p){r.seqIndex=p;ch=true;}}});if(ch)await sset("cardio",CARDIO);}
   CUR.date=sessionEndAt();disarmIdle();const rec={day:CUR.day,date:CUR.date,start:(CUR.start==null?CUR.date:CUR.start),exOrder:CUR.order.slice(),ex:{}};if(CUR.wasDay)rec.wasDay=CUR.wasDay;let done=0,total=0,skipped=0;
   const highlights=[];
   CUR.order.forEach(name=>{const ex=NAME_INDEX[name];const log=CUR.ex[name];const sets=log.sets.map(s=>({weight:s.weight,reps:s.reps}));rec.ex[name]={sets,skipped:!!log.skipped};const d=log.sets.filter(s=>setComplete(ex,s)).length;done+=d;total+=sets.length;if(d===0)skipped++;
