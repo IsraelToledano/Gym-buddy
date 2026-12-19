@@ -1995,7 +1995,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v150";
+const APP_VERSION="v151";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -3544,12 +3544,12 @@ function calibText(){const l=FOOD_CALIB.slice(-25);if(!l.length)return"";
   const r=l.map(x=>x.a/x.e).sort((a,b)=>a-b),med=r[Math.floor(r.length/2)];
   return l.map(x=>`${x.n}: you said ${x.e} g, he weighed ${x.a} g`).join("\n")+`\nOverall his portions run ${med>=1?"+":"−"}${Math.abs(fr((med-1)*100))}% vs your guesses.`;}
 function aiCode(){return SETTINGS.aiCode||"";}
-async function foodAsk(body,again){
+async function foodAsk(body,again,quiet){
   // The server may let Gym Buddy in without a code; only a 401 asks for one.
   let r;try{r=await fetch(FOOD_API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({code:aiCode()},body))});}
   catch(e){throw Object.assign(new Error("No connection to the AI server. Check your internet and try again."),{status:0});}
   const j=await r.json().catch(()=>({}));
-  if(r.status===401&&!again){if(aiCode()){SETTINGS.aiCode="";await sset("settings",SETTINGS);}const c=await foodAskCode();if(c)return foodAsk(body,true);}
+  if(r.status===401&&!again&&!quiet){if(aiCode()){SETTINGS.aiCode="";await sset("settings",SETTINGS);}const c=await foodAskCode();if(c){setTimeout(()=>foodRunPending(false),500);return foodAsk(body,true);}}
   if(!r.ok)throw Object.assign(new Error(r.status===401?"The AI server needs its access code.":(j.error||("AI server error "+r.status))),{status:r.status});
   return j;}
 async function foodAskCode(){return new Promise(res=>{
@@ -3582,10 +3582,12 @@ function renderFood(){
    <div class="fd-note">Estimates can be off by 20–30%. Weighed grams make them close to exact.</div></div>`;
   if(foodStall())html+=`<div class="nudge"><span>⚖️</span><div><b>Your weekly average hasn't dropped in 3 weeks.</b> Lower the daily target by 100 kcal? <button class="fs-link" onclick="foodAdj(-100)">Lower to ${(foodBase()-100).toLocaleString()}</button></div></div>`;
   html+=`<div class="fd-acts"><button onclick="foodPhoto()"><span>📷</span>Photo</button><button onclick="foodType()"><span>✍️</span>Type it</button><button onclick="foodSearch()"><span>🔎</span>From the list</button></div>`;
-  const q=foodQueueCount();if(q)html+=`<div class="nudge"><span>⏳</span><div>${q} meal${q>1?"s":""} waiting for the AI (today's free allowance ran out). They're read automatically after 03:00. <button class="fs-link" onclick="foodRunQueue(true)">Try now</button></div></div>`;
+  const pn=foodPendingList().length;if(pn)html+=`<div class="nudge"><span>⏳</span><div>${pn} typed entr${pn>1?"ies are":"y is"} waiting for an estimate; ${pn>1?"they're":"it's"} not in today's numbers yet. <button class="fs-link" onclick="foodRunPending(true)">Estimate now</button></div></div>`;
+  const q=foodQueueCount();if(q)html+=`<div class="nudge"><span>⏳</span><div>${q} meal${q>1?"s":""} waiting for the AI (today's free allowance ran out). They're read automatically when the AI is reachable. <button class="fs-link" onclick="foodRunQueue(true)">Try now</button></div></div>`;
   const list=dayFoods(d);
   MEALS.forEach(([k,n])=>{const es=list.filter(e=>e.meal===k);if(!es.length)return;const mt=sumItems(es.flatMap(e=>e.items));
-    html+=`<div class="section-h">${n} · ${fr(mt.kcal)} kcal</div><div class="cal fd-list">${es.map(e=>{const x=sumItems(e.items);return`<button class="fd-e" onclick="foodOpen('${e.id}')"><span><b>${esc(e.title||e.items.map(i=>i.n).join(", "))}</b><small>${e.items.length} item${e.items.length>1?"s":""} · P ${fr(x.p)} g${e.review?` · <span style="color:var(--amber)">check grams</span>`:""}</small></span><span class="fd-ek">${fr(x.kcal)}</span></button>`;}).join("")}</div>`;});
+    html+=`<div class="section-h">${n} · ${fr(mt.kcal)} kcal</div><div class="cal fd-list">${es.map(e=>{const x=sumItems(e.items);if(e.pending)return`<div class="fd-e"><span><b>${esc(e.pending)}</b><small>⏳ waiting for an estimate · <button class="fs-link" style="padding:0;font-size:12px" onclick="foodRunPending(true,'${e.id}')">Estimate now</button> · <button class="fs-link" style="padding:0;font-size:12px;color:var(--ink-faint)" onclick="foodDelId('${e.id}')">Delete</button></small></span><span class="fd-ek">–</span></div>`;
+    return`<button class="fd-e" onclick="foodOpen('${e.id}')"><span><b>${esc(e.title||e.items.map(i=>i.n).join(", "))}</b><small>${e.items.length} item${e.items.length>1?"s":""} · P ${fr(x.p)} g${e.review?` · <span style="color:var(--amber)">check grams</span>`:""}</small></span><span class="fd-ek">${fr(x.kcal)}</span></button>`;}).join("")}</div>`;});
   if(!list.length)html+=`<div class="cal" style="margin-top:14px;color:var(--ink-faint);font-size:14px">Nothing logged ${d===today?"yet today":"on this day"}. Snap a photo, type it, or pick from the list.</div>`;
   html+=`<div class="section-h">Peckish?</div><div class="cal"><div style="font-size:14px;color:var(--ink-dim)">${left>0?`About <b>${left}</b> kcal and <b>${Math.max(0,fr(g.p-t.p))} g</b> protein left today.`:"You're at today's target. Ideas stay light and high-protein."}</div>
    <button class="fs-b" style="margin-top:10px;width:100%" onclick="foodIdeas()">Meal ideas for what's left</button><div id="fdIdeas">${FOOD_IDEAS&&FOOD_IDEAS.d===d?ideasHtml(FOOD_IDEAS.meals):""}</div></div>`;
@@ -3617,16 +3619,29 @@ async function foodSend(){
   try{const j=await foodAsk({mode:"photo",photos,note,calib:calibText(),foods:foodFoodsList()});
     FOOD_PHOTOS=[];foodResult({id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:j.title||"",items:j.items.map(fromAI),note:j.note,isNew:true});}
   catch(e){
-    if(e.status===429){await foodPark(photos,note);FOOD_PHOTOS=[];foodSheet(`<h3>Today's free AI allowance is used up</h3><p class="fs-p">Your photos are saved on this phone and will be read automatically the next time you open the app after 03:00. They're deleted right after.</p><button class="fs-b" style="width:100%" onclick="foodSheetClose();renderFood()">OK</button>`);return;}
+    if(e.status===429||e.status===401||e.status===0){await foodPark(photos,note);FOOD_PHOTOS=[];foodSheet(`<h3>${e.status===429?"Today's free AI allowance is used up":"Saved for later"}</h3><p class="fs-p">${e.status===429?"":esc(e.message)+" "}Your photos are saved on this phone and will be read automatically when the AI is reachable${e.status===429?" (after 03:00)":""}. They're deleted right after.</p><button class="fs-b" style="width:100%" onclick="foodSheetClose();renderFood()">OK</button>`);return;}
     foodSheet(`<h3>Couldn't read it</h3><p class="fs-p">${esc(e.message)}</p><button class="fs-b" style="width:100%" onclick="foodSend()">Try again</button><button class="fs-link" style="display:block;margin:10px auto 0" onclick="FOOD_PHOTOS=[];foodSheetClose()">Cancel</button>`);
     if(e.status===401)FOOD_PHOTOS=photos;}
 }
 function foodType(){foodSheet(`<h3>What did you eat?</h3><textarea id="fsTxt" class="fs-in" rows="3" placeholder="e.g. 2 eggs fried in a little olive oil, Israeli salad, a whole-wheat pita"></textarea>
-  <button class="fs-b" style="width:100%" onclick="foodTypeGo()">Estimate it</button><button class="fs-link" style="display:block;margin:10px auto 0" onclick="foodSheetClose()">Cancel</button>`);setTimeout(()=>{const t=document.getElementById("fsTxt");if(t)t.focus();},50);}
-async function foodTypeGo(){const note=document.getElementById("fsTxt").value.trim();if(!note)return;foodWait("Working it out…");
+  <button class="fs-b" style="width:100%" onclick="foodTypeGo(false)">Estimate it now</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodTypeGo(true)">Save it, estimate later</button>
+  <button class="fs-link" style="display:block;margin:10px auto 0" onclick="foodSheetClose()">Cancel</button>`);setTimeout(()=>{const t=document.getElementById("fsTxt");if(t)t.focus();},50);}
+async function foodTypeGo(later){const note=document.getElementById("fsTxt").value.trim();if(!note)return;
+  if(later){await foodPending(note);foodSheetClose();renderFood();return;}
+  foodWait("Working it out…");
   try{const j=await foodAsk({mode:"text",note,calib:calibText(),foods:foodFoodsList()});foodResult({id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:j.title||"",items:j.items.map(fromAI),isNew:true});}
-  catch(e){foodSheet(`<h3>Couldn't estimate it</h3><p class="fs-p">${esc(e.message)}</p><button class="fs-b" style="width:100%" onclick="foodType()">Back</button>`);}}
-
+  catch(e){if(e.status===400){foodSheet(`<h3>Couldn't estimate it</h3><p class="fs-p">${esc(e.message)}</p><button class="fs-b" style="width:100%" onclick="foodType()">Back</button>`);return;}
+    await foodPending(note);foodSheet(`<h3>Saved. It'll be estimated later</h3><p class="fs-p">${esc(e.message)} Your entry is in the log and gets its numbers automatically when the AI is reachable (next time you open the app, or tap it to try now).</p><button class="fs-b" style="width:100%" onclick="foodSheetClose();renderFood()">OK</button>`);}}
+/* Typed entries saved without numbers: estimated when the AI can be reached, then marked "check grams". */
+async function foodPending(note){const d=FOOD_DAY||ymdLocal(new Date());const e={id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:note.slice(0,60),items:[],pending:note,d};
+  FOOD[d]=dayFoods(d).concat([e]);await foodSave();}
+function foodPendingList(){const out=[];Object.keys(FOOD).forEach(d=>FOOD[d].forEach(e=>{if(e.pending)out.push([d,e]);}));return out;}
+let foodPBusy=false;
+async function foodRunPending(manual,onlyId){if(foodPBusy)return;foodPBusy=true;let done=0;
+  for(const [d,e] of foodPendingList()){if(onlyId&&e.id!==onlyId)continue;let j;
+    try{j=await foodAsk({mode:"text",note:e.pending,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(err){if(manual)showAlert(err.status===429?"The free AI allowance is used up for today. It resets at 03:00.":err.message);break;}
+    e.items=j.items.map(fromAI);if(j.title)e.title=j.title;delete e.pending;e.review=true;done++;await foodSave();}
+  foodPBusy=false;if(done&&TAB==="food")renderFood();}
 /* ---- the result / edit sheet ---- */
 function foodOpen(id){const e=dayFoods(FOOD_DAY).find(x=>x.id===id);if(e)foodResult(JSON.parse(JSON.stringify(e)));}
 function foodResult(e){FOOD_EDIT=e;foodResultDraw();}
@@ -3651,6 +3666,7 @@ function foodLearn(e){e.items.forEach(i=>{if(i.eg&&i.g&&Math.abs(i.g-i.eg)>=5){F
 async function foodCommit(){const e=FOOD_EDIT;if(!e.items.length){showAlert("Add at least one food.");return;}
   foodLearn(e);const d=e.d||FOOD_DAY;delete e.isNew;delete e.review;delete e.note;e.d=d;
   FOOD[d]=dayFoods(d).filter(x=>x.id!==e.id).concat([e]).sort((a,b)=>a.t-b.t);await foodSave();foodSheetClose();FOOD_EDIT=null;renderFood();}
+async function foodDelId(id){FOOD[FOOD_DAY]=dayFoods(FOOD_DAY).filter(x=>x.id!==id);if(!FOOD[FOOD_DAY].length)delete FOOD[FOOD_DAY];await foodSave();renderFood();}
 async function foodDel(){const e=FOOD_EDIT;FOOD[FOOD_DAY]=dayFoods(FOOD_DAY).filter(x=>x.id!==e.id);if(!FOOD[FOOD_DAY].length)delete FOOD[FOOD_DAY];await foodSave();foodSheetClose();renderFood();}
 async function foodDish(){const e=FOOD_EDIT;const name=(e.title||"").trim()||e.items.map(i=>i.n).join(" + ").slice(0,40);
   DISHES=DISHES.filter(x=>x.name!==name).concat([{name,items:e.items.map(i=>Object.assign({},i,{eg:undefined}))}]).slice(-40);await foodSave();showAlert(`Saved "${name}" to your dishes. It's at the top of the list next time.`);}
@@ -3701,7 +3717,7 @@ async function foodPark(photos,note){try{await foodQ("readwrite",st=>st.put({id:
 let foodQBusy=false;
 async function foodRunQueue(manual){if(foodQBusy)return;foodQBusy=true;
   try{const all=await foodQ("readonly",st=>st.getAll())||[];FOOD_QN=all.length;
-    for(const q of all){let j;try{j=await foodAsk({mode:"photo",photos:q.photos,note:q.note,calib:calibText(),foods:foodFoodsList()});}catch(e){if(manual)showAlert(e.status===429?"The free allowance hasn't reset yet. It resets at 03:00.":e.message);break;}
+    for(const q of all){let j;try{j=await foodAsk({mode:"photo",photos:q.photos,note:q.note,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(e){if(manual)showAlert(e.status===429?"The free allowance hasn't reset yet. It resets at 03:00.":e.message);break;}
       const e={id:"f"+q.t,t:q.t,meal:q.meal,title:j.title||"",items:j.items.map(fromAI),review:true,d:q.d};FOOD[q.d]=dayFoods(q.d).concat([e]).sort((a,b)=>a.t-b.t);await foodSave();
       await foodQ("readwrite",st=>st.delete(q.id));FOOD_QN--;}
   }catch(e){}foodQBusy=false;if(TAB==="food")renderFood();}
@@ -3773,6 +3789,7 @@ function openLauncher(){
   el.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest("[data-act]");if(t){e.preventDefault();go(t.dataset.act);}});
   document.body.appendChild(el);
 }
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof foodPendingList==="function"&&foodPendingList().length)setTimeout(()=>foodRunPending(false),800);});
 let launcherHiddenAt=0;
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){launcherHiddenAt=Date.now();return;}
@@ -5788,7 +5805,7 @@ const verEl=document.getElementById("verBadge");if(verEl)verEl.textContent=APP_V
   // v53 routine revision: clear the old per-day order overrides once so the new default routine (PLAN) applies.
   if((SETTINGS.routineRev||0)<53){["A1","A2","B1","B2"].forEach(d=>{delete SETTINGS.dayOrder[d];});SETTINGS.routineRev=53;await sset("settings",SETTINGS);}
   applyTheme();
-  HISTORY=await sget("history",[]);NOTES=await sget("notes",{});BACKMETA=await sget("backupMeta",{at:0,count:0,lastError:null,lastAttempt:0});PROFILE=await sget("profile",PROFILE);TENNIS=await sget("tennis",[]);WEIGHTS=await sget("weights",[]);FOOD=await sget("food",{});FOOD_CALIB=await sget("foodCalib",[]);DISHES=await sget("dishes",[]);FOOD_SET=Object.assign({protein:110,adj:0},await sget("foodSet",{}));await foodImportOnce();setTimeout(()=>foodQ("readonly",st=>st.count()).then(n=>{FOOD_QN=n||0;if(FOOD_QN)foodRunQueue(false);}).catch(()=>{}),1500);CARDIO=await sget("cardio",[]);CARDIO_LIVE=await sget("cardioLive",null);CUSTOM_EX=await sget("customEx",[]);CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});applyRoutine(await sget("routine",null));updateProfileBtnState();
+  HISTORY=await sget("history",[]);NOTES=await sget("notes",{});BACKMETA=await sget("backupMeta",{at:0,count:0,lastError:null,lastAttempt:0});PROFILE=await sget("profile",PROFILE);TENNIS=await sget("tennis",[]);WEIGHTS=await sget("weights",[]);FOOD=await sget("food",{});FOOD_CALIB=await sget("foodCalib",[]);DISHES=await sget("dishes",[]);FOOD_SET=Object.assign({protein:110,adj:0},await sget("foodSet",{}));await foodImportOnce();setTimeout(()=>foodQ("readonly",st=>st.count()).then(n=>{FOOD_QN=n||0;if(FOOD_QN)foodRunQueue(false);}).catch(()=>{}).then(()=>{if(foodPendingList().length)foodRunPending(false);}),1500);CARDIO=await sget("cardio",[]);CARDIO_LIVE=await sget("cardioLive",null);CUSTOM_EX=await sget("customEx",[]);CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});applyRoutine(await sget("routine",null));updateProfileBtnState();
   if(!SETTINGS.fixJul5Reps){
     let fixed=false;
     HISTORY.forEach(h=>{const d=new Date(h.date);if(h.day!=="B1"||d.getFullYear()!==2026||d.getMonth()!==6||d.getDate()!==5)return;
