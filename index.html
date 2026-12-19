@@ -949,7 +949,7 @@
 <div class="wrap">
   <header class="mast">
     <button class="profile-btn food-btn" id="foodBtn" onclick="openLauncher()" aria-label="Start screen: workout, food, peckish">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z"/><path d="M12 12V21.5M12 12L3.8 7.25M12 12l8.2-4.75"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M8.3 3h7.4L21 8.3v7.4L15.7 21H8.3L3 15.7V8.3z"/><path d="M12 3v18M3 12h18"/></svg>
     </button>
     <button class="profile-btn" id="profileBtn" aria-label="Profile">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -1946,7 +1946,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v146";
+const APP_VERSION="v147";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2681,7 +2681,7 @@ function renderProgress(){
   const goal=Math.round(days/7*CADENCE_TARGET);
   const diff=cnt-prevCnt;const pmName=new Date(pm[0],pm[1],1).toLocaleDateString(undefined,{month:"short"});
   const canPrev=ymCmp([y,m],b.min)>0,canNext=ymCmp([y,m],b.max)<0;
-  let html=`<div class="section-h">Calendar</div><div class="cal"><div class="cal-top"><div class="mn">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div><div class="nav"><button ${canPrev?"":"disabled"} onclick="calNav(-1)" aria-label="previous month">‹</button><button ${canNext?"":"disabled"} onclick="calNav(1)" aria-label="next month">›</button></div></div>
+  let html=`<a class="food-send" style="display:block;margin:0 0 6px" href="${FOOD_APP}#weight" target="_blank" rel="noopener" onclick="this.href=foodLink('weight')">Weight trend and calories → Gym Bro Food ↗</a><div class="section-h">Calendar</div><div class="cal"><div class="cal-top"><div class="mn">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div><div class="nav"><button ${canPrev?"":"disabled"} onclick="calNav(-1)" aria-label="previous month">‹</button><button ${canNext?"":"disabled"} onclick="calNav(1)" aria-label="next month">›</button></div></div>
    <div class="cal-sum"><span class="big">${cnt}</span><span class="lbl">workout${cnt===1?"":"s"} · goal ~${goal}</span>${prevCnt||cnt?`<span class="dl ${diff>0?"up":diff<0?"dn":""}">${diff>0?"▲ "+diff:diff<0?"▼ "+(-diff):"="} vs ${esc(pmName)}${isCur?` 1–${today.getDate()}`:""}</span>`:""}</div>
    <div class="cal-grid">${g}</div>
    <div class="cal-leg"><span><i class="lp"></i>Push</span><span><i class="ll"></i>Pull</span><span><i class="lf"></i>One-off</span><span><i class="lc"></i>Cardio</span><span><i class="lt"></i>Tennis</span></div></div>`;
@@ -3353,8 +3353,8 @@ function dayBurn(ts){
 }
 function foodAppUrl(){const d=new Date(),k=dayBurn(d.getTime());const p=n=>String(n).padStart(2,"0");return FOOD_APP+(k>0?`#burn-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.min(k,9999)}-gb`:"");}
 /* ---------------- start screen ----------------
-   A hexagon split into three equal parts: Workout (stays here), Log food and
-   Peckish (open the Gym Bro Food artifact in Claude, on the right tab, with
+   An octagon split into four equal parts: Workout and Progress (stay here),
+   Log food and Peckish (open the Gym Bro Food artifact in Claude, on the right tab, with
    today's burn). Shown on launch and after 30+ min in the background, but
    never over a workout in progress. */
 function foodLink(mode){const u=foodAppUrl();const i=u.indexOf("#");return FOOD_APP+"#"+mode+(i>=0?"-"+u.slice(i+1):"");}
@@ -3362,7 +3362,8 @@ function closeLauncher(){const l=document.getElementById("launcher");if(l)l.remo
 function openLauncher(){
   closeLauncher();
   const R=150,P=a=>[R*Math.cos(a*Math.PI/180),R*Math.sin(a*Math.PI/180)];
-  const T=P(-90),UR=P(-30),LR=P(30),B=P(90),LL=P(150),UL=P(210),C=[0,0];
+  // Regular octagon cut into four equal quadrants.
+  const V=k=>P(-112.5+45*k),a=R*Math.cos(Math.PI/8),C=[0,0],Tm=[0,-a],Rm=[a,0],Bm=[0,a],Lm=[-a,0];
   const inset=(pts,d)=>{const n=pts.length;const cx=pts.reduce((a,p)=>a+p[0],0)/n,cy=pts.reduce((a,p)=>a+p[1],0)/n;
     const ln=pts.map((p,i)=>{const q=pts[(i+1)%n];let nx=q[1]-p[1],ny=p[0]-q[0];const l=Math.hypot(nx,ny);nx/=l;ny/=l;
       if((cx-(p[0]+q[0])/2)*nx+(cy-(p[1]+q[1])/2)*ny<0){nx=-nx;ny=-ny;}const o=(i===0||i===n-1)?d:0;return[[p[0]+nx*o,p[1]+ny*o],[q[0]+nx*o,q[1]+ny*o]];});
@@ -3370,7 +3371,8 @@ function openLauncher(){
   const poly=a=>a.map(p=>p.map(v=>v.toFixed(1)).join(",")).join(" ");
   const IC={w:'<path d="M-11 -7v14M11 -7v14M-16 -3v6M16 -3v6M-11 0h22" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>',
     f:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M-15 -7h5l3-4h14l3 4h5v17h-30z"/><circle cx="0" cy="1.5" r="5.5"/></g>',
-    p:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -14v9M-13 -14v6a4 4 0 0 0 8 0v-6M-9 -2v16M10 14v-28c-4 2-6 7-6 14h6"/></g>'};
+    p:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-9 -14v9M-13 -14v6a4 4 0 0 0 8 0v-6M-9 -2v16M10 14v-28c-4 2-6 7-6 14h6"/></g>',
+    g:'<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M-15 10l9-9 6 5 12-13"/><path d="M5 -7h7v7"/></g>'};
   const nd=nextSuggestedDay(),nl=PLAN[nd]?PLAN[nd].name:"";
   const seg=(id,pts,c1,c2,lx,ly,icon,title,sub,ext,act)=>`<g class="seg" role="button" tabindex="0" aria-label="${title}" data-act="${act}"><defs><linearGradient id="lg${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs>
     <polygon points="${poly(inset(pts,13))}" fill="url(#lg${id})" stroke="url(#lg${id})" stroke-width="16" stroke-linejoin="round"/>
@@ -3382,13 +3384,15 @@ function openLauncher(){
   const el=document.createElement("div");el.id="launcher";
   el.innerHTML=`<div><div class="lk">${d.toLocaleDateString("en-US",{weekday:"long"})} · ${d.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</div><h1>What's the plan?</h1><div class="ls">${k?`~${k} kcal burned today`:"Nothing burned yet today"}</div></div>
    <svg class="hex" viewBox="-166 -166 332 332">
-    ${seg("w",[C,UL,T,UR],"var(--amber)","#FFB061",0,-72,IC.w,"WORKOUT",`Up next ${esc(nd)}${nl?" · "+esc(nl):""}`,false,"w")}
-    ${seg("f",[C,UL,LL,B],"var(--teal)","#7FD3C4",-66,52,IC.f,"LOG FOOD","Snap or type",true,"f")}
-    ${seg("p",[C,B,LR,UR],"var(--violet)","#C7B9F5",66,52,IC.p,"PECKISH","Hungry? Ideas",true,"p")}
+    ${seg("w",[C,Lm,V(7),V(0),Tm],"var(--amber)","#FFB061",-64,-60,IC.w,"WORKOUT",`Up next ${esc(nd)}`,false,"w")}
+    ${seg("f",[C,Tm,V(1),V(2),Rm],"var(--teal)","#7FD3C4",64,-60,IC.f,"LOG FOOD","Snap or type",true,"f")}
+    ${seg("p",[C,Bm,V(5),V(6),Lm],"var(--violet)","#C7B9F5",-64,62,IC.p,"PECKISH","Hungry? Ideas",true,"p")}
+    ${seg("g",[C,Rm,V(3),V(4),Bm],"#2F6FCF","#8DB8F0",64,62,IC.g,"PROGRESS","Insights · weight",false,"g")}
    </svg>
    <div class="lfoot"><span>Weigh in, today's totals</span><a href="${FOOD_APP}" target="_blank" rel="noopener" data-act="t">Gym Bro Food ↗</a></div>`;
   const go=act=>{
     if(act==="w"){closeLauncher();return;}
+    if(act==="g"){closeLauncher();goTab("progress");return;}
     const mode={f:"food",p:"meals",t:"today"}[act];
     const a=document.createElement("a");a.href=foodLink(mode);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
   };
