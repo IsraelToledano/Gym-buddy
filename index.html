@@ -1996,7 +1996,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v152";
+const APP_VERSION="v153";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -3506,6 +3506,8 @@ const FOODS_RAW=[
    worker, /food) only to be read, and are dropped right after; only the result is kept.
    The AI names the foods and their grams; nutrition comes from the built-in table
    whenever the food is on it, and his weighed grams always win. */
+// Workers AI's free allowance resets at 00:00 UTC: 02:00 in Israel in winter, 03:00 in summer.
+function aiReset(){const d=new Date();d.setUTCHours(24,0,0,0);return d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});}
 const FOOD_API="https://clothes.srul7022.workers.dev/food";
 const FOODS=FOODS_RAW.map(r=>({n:r[0],kcal:r[1],p:r[2],c:r[3],f:r[4],veg:r[5],fruit:r[6],u:r[7]}));
 const FOOD_BY=Object.fromEntries(FOODS.map(x=>[x.n.toLowerCase(),x]));
@@ -3625,7 +3627,7 @@ async function foodSend(){
   try{const j=await foodAsk({mode:"photo",photos,note,calib:calibText(),foods:foodFoodsList()});
     FOOD_PHOTOS=[];foodResult({id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:j.title||"",items:j.items.map(fromAI),note:j.note,isNew:true});}
   catch(e){
-    if(e.status===429||e.status===401||e.status===0){await foodPark(photos,note);FOOD_PHOTOS=[];foodSheet(`<h3>${e.status===429?"Today's free AI allowance is used up":"Saved for later"}</h3><p class="fs-p">${e.status===429?"":esc(e.message)+" "}Your photos are saved on this phone and will be read automatically when the AI is reachable${e.status===429?" (after 03:00)":""}. They're deleted right after.</p><button class="fs-b" style="width:100%" onclick="foodSheetClose();renderFood()">OK</button>`);return;}
+    if(e.status===429||e.status===401||e.status===0){await foodPark(photos,note);FOOD_PHOTOS=[];foodSheet(`<h3>${e.status===429?"Today's free AI allowance is used up":"Saved for later"}</h3><p class="fs-p">${e.status===429?"":esc(e.message)+" "}Your photos are saved on this phone and will be read automatically when the AI is reachable${e.status===429?" (after ${aiReset()})":""}. They're deleted right after.</p><button class="fs-b" style="width:100%" onclick="foodSheetClose();renderFood()">OK</button>`);return;}
     foodSheet(`<h3>Couldn't read it</h3><p class="fs-p">${esc(e.message)}</p><button class="fs-b" style="width:100%" onclick="foodSend()">Try again</button><button class="fs-link" style="display:block;margin:10px auto 0" onclick="FOOD_PHOTOS=[];foodSheetClose()">Cancel</button>`);
     if(e.status===401)FOOD_PHOTOS=photos;}
 }
@@ -3651,7 +3653,7 @@ function foodPendingList(){const out=[];Object.keys(FOOD).forEach(d=>FOOD[d].for
 let foodPBusy=false;
 async function foodRunPending(manual,onlyId){if(foodPBusy)return;foodPBusy=true;let done=0;
   for(const [d,e] of foodPendingList()){if(onlyId&&e.id!==onlyId)continue;let j;
-    try{j=await foodAsk({mode:"text",note:e.pending,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(err){if(manual)showAlert(err.status===429?"The free AI allowance is used up for today. It resets at 03:00.":err.message);break;}
+    try{j=await foodAsk({mode:"text",note:e.pending,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(err){if(manual)showAlert(err.status===429?"The free AI allowance is used up for today. It resets at "+aiReset()+".":err.message);break;}
     e.items=j.items.map(fromAI);if(j.title)e.title=j.title;delete e.pending;e.review=true;done++;await foodSave();}
   foodPBusy=false;if(done&&TAB==="food")renderFood();}
 /* ---- the result / edit sheet ---- */
@@ -3729,7 +3731,7 @@ async function foodPark(photos,note){try{await foodQ("readwrite",st=>st.put({id:
 let foodQBusy=false;
 async function foodRunQueue(manual){if(foodQBusy)return;foodQBusy=true;
   try{const all=await foodQ("readonly",st=>st.getAll())||[];FOOD_QN=all.length;
-    for(const q of all){let j;try{j=await foodAsk({mode:"photo",photos:q.photos,note:q.note,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(e){if(manual)showAlert(e.status===429?"The free allowance hasn't reset yet. It resets at 03:00.":e.message);break;}
+    for(const q of all){let j;try{j=await foodAsk({mode:"photo",photos:q.photos,note:q.note,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(e){if(manual)showAlert(e.status===429?"The free allowance hasn't reset yet. It resets at "+aiReset()+".":e.message);break;}
       const e={id:"f"+q.t,t:q.t,meal:q.meal,title:j.title||"",items:j.items.map(fromAI),review:true,d:q.d};FOOD[q.d]=dayFoods(q.d).concat([e]).sort((a,b)=>a.t-b.t);await foodSave();
       await foodQ("readwrite",st=>st.delete(q.id));FOOD_QN--;}
   }catch(e){}foodQBusy=false;if(TAB==="food")renderFood();}
