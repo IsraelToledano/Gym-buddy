@@ -1995,7 +1995,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v149";
+const APP_VERSION="v150";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2733,7 +2733,7 @@ function renderProgress(){
   const goal=Math.round(days/7*CADENCE_TARGET);
   const diff=cnt-prevCnt;const pmName=new Date(pm[0],pm[1],1).toLocaleDateString(undefined,{month:"short"});
   const canPrev=ymCmp([y,m],b.min)>0,canNext=ymCmp([y,m],b.max)<0;
-  let html=weightCardHtml()+foodTrendHtml()+`<div class="section-h">Calendar</div><div class="cal"><div class="cal-top"><div class="mn">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div><div class="nav"><button ${canPrev?"":"disabled"} onclick="calNav(-1)" aria-label="previous month">‹</button><button ${canNext?"":"disabled"} onclick="calNav(1)" aria-label="next month">›</button></div></div>
+  let html=`<div class="section-h">Calendar</div><div class="cal"><div class="cal-top"><div class="mn">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div><div class="nav"><button ${canPrev?"":"disabled"} onclick="calNav(-1)" aria-label="previous month">‹</button><button ${canNext?"":"disabled"} onclick="calNav(1)" aria-label="next month">›</button></div></div>
    <div class="cal-sum"><span class="big">${cnt}</span><span class="lbl">workout${cnt===1?"":"s"} · goal ~${goal}</span>${prevCnt||cnt?`<span class="dl ${diff>0?"up":diff<0?"dn":""}">${diff>0?"▲ "+diff:diff<0?"▼ "+(-diff):"="} vs ${esc(pmName)}${isCur?` 1–${today.getDate()}`:""}</span>`:""}</div>
    <div class="cal-grid">${g}</div>
    <div class="cal-leg"><span><i class="lp"></i>Push</span><span><i class="ll"></i>Pull</span><span><i class="lf"></i>One-off</span><span><i class="lc"></i>Cardio</span><span><i class="lt"></i>Tennis</span></div></div>`;
@@ -3412,9 +3412,9 @@ async function saveWeight(){
   if(!(w>30&&w<200)){showAlert("Enter your weight in kg.");return;}
   const d=ymdLocal(new Date());WEIGHTS=WEIGHTS.filter(x=>x.d!==d).concat([{d,w:Math.round(w*10)/10}]).sort((a,b)=>a.d<b.d?-1:1);
   await sset("weights",WEIGHTS);PROFILE.weightKg=String(Math.round(w*10)/10);await sset("profile",PROFILE);
-  renderProgress();
+  renderHome();
 }
-async function delWeight(d){WEIGHTS=WEIGHTS.filter(x=>x.d!==d);await sset("weights",WEIGHTS);renderProgress();}
+async function delWeight(d){WEIGHTS=WEIGHTS.filter(x=>x.d!==d);await sset("weights",WEIGHTS);renderHome();}
 function weightCardHtml(){
   const wk=weeklyW().slice(-12),today=ymdLocal(new Date()),tw=WEIGHTS.find(x=>x.d===today);
   const last=wk[wk.length-1],prev=wk[wk.length-2],four=wk.length>=5?wk[wk.length-5]:null;
@@ -3438,7 +3438,7 @@ function weightCardHtml(){
   return `<div class="section-h">Weight</div><div class="cal" style="padding:14px 16px">
     <div style="display:flex;gap:8px;align-items:center"><input id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="${tw?f1(tw.w):"Today's weight"}" style="flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)"><span style="color:var(--ink-faint)">kg</span><button onclick="saveWeight()" style="background:var(--teal);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700">${tw?"Update":"Save"}</button></div>
     ${chart}
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">${stat("This week",last?f1(last.avg)+" kg":"–")}${stat("vs last week",last&&prev?`${last.avg<=prev.avg?"−":"+"}${f1(Math.abs(last.avg-prev.avg))} kg`:"–")}${stat("Pace per week",rate!=null?`${rate>=0?"−":"+"}${f1(Math.abs(rate))} kg`:"–")}${stat("Goal","−0.25 to −0.4 kg")}</div>
+    ${wk.length<2?"":`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">${stat("This week",last?f1(last.avg)+" kg":"–")}${stat("vs last week",last&&prev?`${last.avg<=prev.avg?"−":"+"}${f1(Math.abs(last.avg-prev.avg))} kg`:"–")}${stat("Pace per week",rate!=null?`${rate>=0?"−":"+"}${f1(Math.abs(rate))} kg`:"–")}${stat("Goal","−0.25 to −0.4 kg")}</div>`}
     ${recent?`<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${recent}</div>`:""}
   </div>`;
 }
@@ -3544,16 +3544,16 @@ function calibText(){const l=FOOD_CALIB.slice(-25);if(!l.length)return"";
   const r=l.map(x=>x.a/x.e).sort((a,b)=>a-b),med=r[Math.floor(r.length/2)];
   return l.map(x=>`${x.n}: you said ${x.e} g, he weighed ${x.a} g`).join("\n")+`\nOverall his portions run ${med>=1?"+":"−"}${Math.abs(fr((med-1)*100))}% vs your guesses.`;}
 function aiCode(){return SETTINGS.aiCode||"";}
-async function foodAsk(body){
-  if(!aiCode()){const c=await foodAskCode();if(!c)throw Object.assign(new Error("No access code"),{status:401});}
+async function foodAsk(body,again){
+  // The server may let Gym Buddy in without a code; only a 401 asks for one.
   let r;try{r=await fetch(FOOD_API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({code:aiCode()},body))});}
   catch(e){throw Object.assign(new Error("No connection to the AI server. Check your internet and try again."),{status:0});}
   const j=await r.json().catch(()=>({}));
-  if(r.status===401){SETTINGS.aiCode="";await sset("settings",SETTINGS);}
-  if(!r.ok)throw Object.assign(new Error(j.error||("AI server error "+r.status)),{status:r.status});
+  if(r.status===401&&!again){if(aiCode()){SETTINGS.aiCode="";await sset("settings",SETTINGS);}const c=await foodAskCode();if(c)return foodAsk(body,true);}
+  if(!r.ok)throw Object.assign(new Error(r.status===401?"The AI server needs its access code.":(j.error||("AI server error "+r.status))),{status:r.status});
   return j;}
 async function foodAskCode(){return new Promise(res=>{
-  foodSheet(`<h3>AI access code</h3><p class="fs-p">Food photos are read by the same free AI server as Drape. Type Drape's access code once (Drape → settings).</p>
+  foodSheet(`<h3>AI access code</h3><p class="fs-p">Food photos are read by Drape's free AI server, which asks for its access code. It's the ACCESS_CODE you set in Cloudflare: dash.cloudflare.com → Workers &amp; Pages → clothes → Settings → Variables and Secrets. Cloudflare doesn't show it again; if you don't remember it, set a new one there and type it here and in Drape.</p>
    <input id="fsCode" class="fs-in" autocomplete="off" placeholder="Access code"><div class="fs-row"><button class="fs-b2" id="fsNo">Cancel</button><button class="fs-b" id="fsOk">Save</button></div>`);
   const done=async v=>{if(v){SETTINGS.aiCode=v;await sset("settings",SETTINGS);}foodSheetClose();res(v);};
   document.getElementById("fsOk").onclick=()=>done(document.getElementById("fsCode").value.trim());
@@ -3589,6 +3589,7 @@ function renderFood(){
   if(!list.length)html+=`<div class="cal" style="margin-top:14px;color:var(--ink-faint);font-size:14px">Nothing logged ${d===today?"yet today":"on this day"}. Snap a photo, type it, or pick from the list.</div>`;
   html+=`<div class="section-h">Peckish?</div><div class="cal"><div style="font-size:14px;color:var(--ink-dim)">${left>0?`About <b>${left}</b> kcal and <b>${Math.max(0,fr(g.p-t.p))} g</b> protein left today.`:"You're at today's target. Ideas stay light and high-protein."}</div>
    <button class="fs-b" style="margin-top:10px;width:100%" onclick="foodIdeas()">Meal ideas for what's left</button><div id="fdIdeas">${FOOD_IDEAS&&FOOD_IDEAS.d===d?ideasHtml(FOOD_IDEAS.meals):""}</div></div>`;
+  html+=foodTrendHtml()+weightCardHtml();
   app.innerHTML=html;
 }
 function foodDay(n){const [y,m,dd]=FOOD_DAY.split("-").map(Number);const x=new Date(y,m-1,dd+n);FOOD_DAY=ymdLocal(x);renderFood();}
@@ -3698,7 +3699,7 @@ async function foodQ(mode,fn){const db=await foodDB();return new Promise((res,re
 let FOOD_QN=0;function foodQueueCount(){return FOOD_QN;}
 async function foodPark(photos,note){try{await foodQ("readwrite",st=>st.put({id:"q"+Date.now(),photos,note,meal:mealNow(),d:ymdLocal(new Date()),t:Date.now()}));FOOD_QN++;}catch(e){}}
 let foodQBusy=false;
-async function foodRunQueue(manual){if(foodQBusy||!aiCode())return;foodQBusy=true;
+async function foodRunQueue(manual){if(foodQBusy)return;foodQBusy=true;
   try{const all=await foodQ("readonly",st=>st.getAll())||[];FOOD_QN=all.length;
     for(const q of all){let j;try{j=await foodAsk({mode:"photo",photos:q.photos,note:q.note,calib:calibText(),foods:foodFoodsList()});}catch(e){if(manual)showAlert(e.status===429?"The free allowance hasn't reset yet. It resets at 03:00.":e.message);break;}
       const e={id:"f"+q.t,t:q.t,meal:q.meal,title:j.title||"",items:j.items.map(fromAI),review:true,d:q.d};FOOD[q.d]=dayFoods(q.d).concat([e]).sort((a,b)=>a.t-b.t);await foodSave();
@@ -3708,8 +3709,8 @@ async function foodRunQueue(manual){if(foodQBusy||!aiCode())return;foodQBusy=tru
 /* ---- Progress: calories eaten vs target, last 14 days ---- */
 function foodTrendHtml(){const days=[];for(let i=13;i>=0;i--)days.push(ymdLocal(new Date(Date.now()-i*864e5)));
   const rows=days.map(d=>({d,e:fr(dayTotals(d).kcal),g:foodTargets(d).kcal,n:dayFoods(d).length}));const logged=rows.filter(r=>r.n);
-  let h=`<div class="section-h">Calories</div><div class="cal" style="padding:14px 16px">`;
-  if(!logged.length)return h+`<div style="color:var(--ink-faint);font-size:14px">Log your food on the Food tab and your daily calories show here, against each day's target.</div></div>`;
+  let h=`<div class="section-h">Calories, last 14 days</div><div class="cal" style="padding:14px 16px">`;
+  if(logged.length<2)return h+`<div style="color:var(--ink-faint);font-size:14px">${logged.length?"Day 1 of tracking.":"Nothing logged yet."} From the second day, each day's calories show here against its target, so you can see where to eat less.</div></div>`;
   const W=320,H=130,B=18,max=Math.max(...rows.map(r=>Math.max(r.e,r.g)))*1.1,bw=(W-8)/14;let g="";
   rows.forEach((r,k)=>{const x=4+k*bw,y=v=>H-B-(v/max)*(H-B-6);if(r.n)g+=`<rect x="${x+3}" y="${y(r.e)}" width="${bw-6}" height="${H-B-y(r.e)}" rx="3" fill="${r.e>r.g*1.05?"var(--amber)":"var(--teal)"}"/>`;
     g+=`<line x1="${x+1}" x2="${x+bw-1}" y1="${y(r.g)}" y2="${y(r.g)}" stroke="var(--ink-faint)" stroke-width="2" stroke-dasharray="3 2"/>`;
@@ -3757,12 +3758,13 @@ function openLauncher(){
     ${seg("w",[C,Lm,V(7),V(0),Tm],"var(--amber)","#FFB061",-64,-60,IC.w,"WORKOUT",`Up next ${esc(nd)}`,false,"w")}
     ${seg("f",[C,Tm,V(1),V(2),Rm],"var(--teal)","#7FD3C4",64,-60,IC.f,"LOG FOOD","Snap, type or pick",false,"f")}
     ${seg("p",[C,Bm,V(5),V(6),Lm],"var(--violet)","#C7B9F5",-64,62,IC.p,"PECKISH","Ideas for now",false,"p")}
-    ${seg("g",[C,Rm,V(3),V(4),Bm],"#2F6FCF","#8DB8F0",64,62,IC.g,"PROGRESS","Insights · weight",false,"g")}
+    ${seg("g",[C,Rm,V(3),V(4),Bm],"#2F6FCF","#8DB8F0",64,62,IC.g,"PROGRESS","Workout insights",false,"g")}
    </svg>
    <div class="lfoot"><a href="#" data-act="wi">Weigh in</a><a href="#" data-act="t">Today's calories</a></div>`;
   const go=act=>{
     if(act==="w"){closeLauncher();return;}
-    if(act==="g"||act==="wi"){closeLauncher();goTab("progress");if(act==="wi")setTimeout(()=>{const i=document.getElementById("wIn");if(i)i.focus();},150);return;}
+    if(act==="g"){closeLauncher();goTab("progress");return;}
+    if(act==="wi"){closeLauncher();FOOD_DAY=ymdLocal(new Date());goTab("food");setTimeout(()=>{const i=document.getElementById("wIn");if(i){i.scrollIntoView({block:"center"});i.focus();}},150);return;}
     closeLauncher();FOOD_DAY=ymdLocal(new Date());goTab("food");
     if(act==="f")foodSheet(`<h3>Log food</h3><button class="fs-b" style="width:100%" onclick="foodSheetClose();foodPhoto()">📷 Take or pick a photo</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodType()">✍️ Type it</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodSearch()">🔎 From the list</button>`);
     if(act==="p"){foodIdeas();setTimeout(()=>{const i=document.getElementById("fdIdeas");if(i)i.scrollIntoView({block:"center"});},100);}
