@@ -806,6 +806,7 @@
   .fd-list{padding:4px 14px}
   .fd-e{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;text-align:left;color:var(--ink)}
   .fd-e:last-child{border-bottom:0}.fd-e small{display:block;color:var(--ink-faint);font-size:12px;margin-top:2px}.fd-ek{font-weight:800;font-size:15px}
+  .fd-pend{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(0,0,0,.08);padding:8px 0;margin-top:6px}.fd-pend small{display:block;color:var(--ink-faint);font-size:12px}.fd-pb{display:flex;gap:10px;flex-shrink:0}
   .fd-idea{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.fd-idea small{color:var(--ink-faint)}
   #foodSheet{position:fixed;inset:0;z-index:300}
   .fs-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
@@ -1995,7 +1996,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v151";
+const APP_VERSION="v152";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2706,9 +2707,11 @@ function calNav(dir){const b=calBounds();let [y,m]=CAL_YM;m+=dir;if(m<0){m=11;y-
 function calJump(y,m){CAL_YM=[y,m];renderHome();}
 async function calDay(y,m,d){
   const list=HISTORY.map((s,idx)=>({s,idx})).filter(({s})=>{const x=new Date(s.date);return x.getFullYear()===y&&x.getMonth()===m&&x.getDate()===d;});
-  if(!list.length)return;
-  if(list.length===1){openHistorySession(list[0].idx);return;}
-  const k=await showChoice(new Date(y,m,d).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}),"",list.map(({s})=>`${s.day} · ${dayName(s.day)}`));
+  const ds=ymdLocal(new Date(y,m,d));
+  // v152: any day in the calendar can take a tennis session; a day with workouts offers them too
+  if(!list.length){openTennisLog(ds);return;}
+  const k=await showChoice(new Date(y,m,d).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}),"",list.map(({s})=>`${s.day} · ${dayName(s.day)}`).concat(["🎾 Add tennis on this day"]));
+  if(k===list.length){openTennisLog(ds);return;}
   if(k!=null&&k>=0&&list[k])openHistorySession(list[k].idx);
 }
 function renderProgress(){
@@ -2729,7 +2732,7 @@ function renderProgress(){
   for(let d=1;d<=days;d++){const ds=byDate[d]||[];const isT=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
     const kind=ds.length?(isOneOff(ds[0])?"full":/^B/.test(ds[0])?"pull":"push"):"";
     const dots=(cdx[d]?"<i></i>":"")+(tnx[d]?'<i class="t"></i>':"");
-    g+=`<${ds.length?`button onclick="calDay(${y},${m},${d})"`:"div"} class="cal-d ${kind}${ds.length>1?" two":""}${isT?" today":""}"><span class="n">${d}</span>${ds.length?`<span class="c">${ds.map(esc).join("+")}</span>`:""}${dots?`<span class="dots">${dots}</span>`:""}</${ds.length?"button":"div"}>`;}
+    const fut=new Date(y,m,d)>today;g+=`<${!fut?`button onclick="calDay(${y},${m},${d})"`:"div"} class="cal-d ${kind}${ds.length>1?" two":""}${isT?" today":""}"><span class="n">${d}</span>${ds.length?`<span class="c">${ds.map(esc).join("+")}</span>`:""}${dots?`<span class="dots">${dots}</span>`:""}</${!fut?"button":"div"}>`;}
   const goal=Math.round(days/7*CADENCE_TARGET);
   const diff=cnt-prevCnt;const pmName=new Date(pm[0],pm[1],1).toLocaleDateString(undefined,{month:"short"});
   const canPrev=ymCmp([y,m],b.min)>0,canNext=ymCmp([y,m],b.max)<0;
@@ -3315,9 +3318,9 @@ function chartSVG(pts,from,to,unit){
 }
 
 /* ---------------- tennis log ---------------- */
-function openTennisLog(){
+function openTennisLog(day){
   closeOverlay();
-  const today=new Date().toISOString().slice(0,10);
+  const today=typeof day==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(day)?day:ymdLocal(new Date());
   const html=`<div class="overlay"><div class="ov-head"><button class="bk" onclick="closeOverlay()" aria-label="back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button><div class="ti"><span>Quick log</span>🎾 Tennis session</div></div><div class="ov-body">
     <div class="field"><label>Date</label><input type="date" id="tnDate" value="${today}"></div>
     <div class="field"><label>Duration (minutes)</label><input type="number" id="tnDur" inputmode="numeric" placeholder="e.g. 60"></div>
@@ -3582,7 +3585,10 @@ function renderFood(){
    <div class="fd-note">Estimates can be off by 20–30%. Weighed grams make them close to exact.</div></div>`;
   if(foodStall())html+=`<div class="nudge"><span>⚖️</span><div><b>Your weekly average hasn't dropped in 3 weeks.</b> Lower the daily target by 100 kcal? <button class="fs-link" onclick="foodAdj(-100)">Lower to ${(foodBase()-100).toLocaleString()}</button></div></div>`;
   html+=`<div class="fd-acts"><button onclick="foodPhoto()"><span>📷</span>Photo</button><button onclick="foodType()"><span>✍️</span>Type it</button><button onclick="foodSearch()"><span>🔎</span>From the list</button></div>`;
-  const pn=foodPendingList().length;if(pn)html+=`<div class="nudge"><span>⏳</span><div>${pn} typed entr${pn>1?"ies are":"y is"} waiting for an estimate; ${pn>1?"they're":"it's"} not in today's numbers yet. <button class="fs-link" onclick="foodRunPending(true)">Estimate now</button></div></div>`;
+  const pl=foodPendingList(),pn=pl.length;if(pn)html+=`<div class="nudge" style="display:block"><div><span>⏳</span> ${pn} entr${pn>1?"ies":"y"} waiting for an estimate (not in the numbers yet):</div>
+    ${pl.map(([d,e])=>`<div class="fd-pend"><div><b>${esc(e.pending)}</b><small>${d===ymdLocal(new Date())?"Today":new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})} · ${(MEALS.find(x=>x[0]===e.meal)||["","Snacks"])[1]}</small></div>
+      <div class="fd-pb"><button class="fs-link" onclick="foodType('${e.id}')">Edit</button><button class="fs-link" onclick="foodRunPending(true,'${e.id}')">Estimate</button><button class="fs-link" style="color:var(--red)" onclick="foodDelPend('${e.id}')">Remove</button></div></div>`).join("")}
+    ${pn>1?`<button class="fs-b" style="width:100%;margin-top:8px" onclick="foodRunPending(true)">Estimate all now</button>`:""}</div>`;
   const q=foodQueueCount();if(q)html+=`<div class="nudge"><span>⏳</span><div>${q} meal${q>1?"s":""} waiting for the AI (today's free allowance ran out). They're read automatically when the AI is reachable. <button class="fs-link" onclick="foodRunQueue(true)">Try now</button></div></div>`;
   const list=dayFoods(d);
   MEALS.forEach(([k,n])=>{const es=list.filter(e=>e.meal===k);if(!es.length)return;const mt=sumItems(es.flatMap(e=>e.items));
@@ -3623,10 +3629,16 @@ async function foodSend(){
     foodSheet(`<h3>Couldn't read it</h3><p class="fs-p">${esc(e.message)}</p><button class="fs-b" style="width:100%" onclick="foodSend()">Try again</button><button class="fs-link" style="display:block;margin:10px auto 0" onclick="FOOD_PHOTOS=[];foodSheetClose()">Cancel</button>`);
     if(e.status===401)FOOD_PHOTOS=photos;}
 }
-function foodType(){foodSheet(`<h3>What did you eat?</h3><textarea id="fsTxt" class="fs-in" rows="3" placeholder="e.g. 2 eggs fried in a little olive oil, Israeli salad, a whole-wheat pita"></textarea>
-  <button class="fs-b" style="width:100%" onclick="foodTypeGo(false)">Estimate it now</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodTypeGo(true)">Save it, estimate later</button>
+function foodType(id){const pe=id?foodPendingList().find(([d,e])=>e.id===id):null;FOOD_PEDIT=pe?pe[1]:null;
+  foodSheet(`<h3>${pe?"Edit entry":"What did you eat?"}</h3><textarea id="fsTxt" class="fs-in" rows="3" placeholder="e.g. 2 eggs fried in a little olive oil, Israeli salad, a whole-wheat pita">${pe?esc(pe[1].pending):""}</textarea>
+  ${pe?`<div class="fs-meal">${MEALS.map(([k,n])=>`<button class="${pe[1].meal===k?"on":""}" onclick="FOOD_PEDIT.meal='${k}';this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${n}</button>`).join("")}</div>`:""}
+  <button class="fs-b" style="width:100%" onclick="foodTypeGo(false)">Estimate it now</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodTypeGo(true)">${pe?"Save changes, estimate later":"Save it, estimate later"}</button>
   <button class="fs-link" style="display:block;margin:10px auto 0" onclick="foodSheetClose()">Cancel</button>`);setTimeout(()=>{const t=document.getElementById("fsTxt");if(t)t.focus();},50);}
+let FOOD_PEDIT=null;
+async function foodDelPend(id){Object.keys(FOOD).forEach(d=>{FOOD[d]=FOOD[d].filter(x=>x.id!==id);if(!FOOD[d].length)delete FOOD[d];});await foodSave();renderFood();}
 async function foodTypeGo(later){const note=document.getElementById("fsTxt").value.trim();if(!note)return;
+  const pe=FOOD_PEDIT;FOOD_PEDIT=null;
+  if(pe){pe.pending=note;pe.title=note.slice(0,60);await foodSave();if(later){foodSheetClose();renderFood();return;}foodSheetClose();await foodRunPending(true,pe.id);renderFood();return;}
   if(later){await foodPending(note);foodSheetClose();renderFood();return;}
   foodWait("Working it out…");
   try{const j=await foodAsk({mode:"text",note,calib:calibText(),foods:foodFoodsList()});foodResult({id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:j.title||"",items:j.items.map(fromAI),isNew:true});}
