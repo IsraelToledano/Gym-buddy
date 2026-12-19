@@ -1348,13 +1348,22 @@ const LIB={};for(const n in NAME_INDEX)LIB[n]=NAME_INDEX[n];   // every known ex
      line, per-day completion in the Coach.
    Work done in a one-off still clears a carry-over for that exercise. */
 const ONEOFF_KEY="FB";
-const ONEOFF={name:"Full body",ex:[
+/* Several one-off templates (v141). All log under day "FB"; the session
+   remembers which template it came from in CUR.oo. */
+const ONEOFFS=[
+  {id:"fb",name:"Full body",ex:[
   ["Lat pulldown",3],["Goblet squat",3],["Incline barbell press",3],["Seated cable row (machine)",3],
-  ["Dumbbell Romanian deadlift",2],["Lateral raises",2],["Triceps V-cable pushdown",2],["Concentration curl",2],["Captain knee raise",2]]};
+  ["Dumbbell Romanian deadlift",2],["Lateral raises",2],["Triceps V-cable pushdown",2],["Concentration curl",2],["Captain knee raise",2]]},
+  // Sore-wrist day: nothing gripped or pressed — pads on the arms/legs only.
+  {id:"wf",name:"Wrist-free",ex:[
+  ["Pec deck / butterfly",3],["Rear delt reverse fly",3],["Leg extension",3],["Leg curl",3],["Captain knee raise",3],["Back extension",2]]}];
+let ONEOFF=ONEOFFS[0];
+function setOneOff(id){ONEOFF=ONEOFFS.find(o=>o.id===id)||ONEOFFS[0];}
 const isOneOff=d=>d===ONEOFF_KEY;
 const dayName=d=>PLAN[d]?PLAN[d].name:isOneOff(d)?ONEOFF.name:(d||"");
 const dayStub=d=>PLAN[d]||{name:dayName(d),ex:[]};
 function oneOffList(){return ONEOFF.ex.filter(([n])=>NAME_INDEX[n]);}
+const oneOffListOf=o=>o.ex.filter(([n])=>NAME_INDEX[n]);
 // Last session that belongs to the rotation (one-offs are skipped over).
 function lastRegular(){for(let i=HISTORY.length-1;i>=0;i--)if(!isOneOff(HISTORY[i].day))return HISTORY[i];return null;}
 /* Ease-back target for a lift you haven't done in EASE_GAP_DAYS+ days: last
@@ -1386,7 +1395,7 @@ function oneOffSets(name,n){const prev=lastLog(name),ez=easeIn(name);
       phReps:ez?String(ez.r):(p&&p.reps!=null&&p.reps!==""?String(p.reps):"")};});}
 function startOneOff(){
   const list=oneOffList();
-  CUR={day:ONEOFF_KEY,start:null,nudgeDismissed:false,order:list.map(x=>x[0]),ex:{},recent:{},carried:{},extra:{},extrasV:1};
+  CUR={day:ONEOFF_KEY,oo:ONEOFF.id,start:null,nudgeDismissed:false,order:list.map(x=>x[0]),ex:{},recent:{},carried:{},extra:{},extrasV:1};
   CUR.defaultOrder=CUR.order.slice();
   list.forEach(([n,k])=>{CUR.ex[n]={sets:oneOffSets(n,k)};});
   setOpenIdx(0);initAudio();requestWake();renderSession();}
@@ -1402,7 +1411,7 @@ function convertToOneOff(){
     if(k){const keep=Math.max(dn,k);while(lg.sets.length>keep&&!setComplete(d,lg.sets[lg.sets.length-1]))lg.sets.pop();}
     lg.skipped=false;order.push(n);ex[n]=lg;});
   oneOffList().forEach(([n,k])=>{if(order.includes(n)||sameMoveIn(n,order))return;order.push(n);ex[n]={sets:oneOffSets(n,k)};});
-  Object.assign(CUR,{day:ONEOFF_KEY,wasDay:CUR.day,order,defaultOrder:order.slice(),ex,recent:{},carried:{},extra:{},extrasV:1,userReordered:false,wasPri:{}});
+  Object.assign(CUR,{day:ONEOFF_KEY,oo:ONEOFF.id,wasDay:CUR.day,order,defaultOrder:order.slice(),ex,recent:{},carried:{},extra:{},extrasV:1,userReordered:false,wasPri:{}});
   normalizeOrder();openIdx=nextOpenIdx();CUR.openIdx=openIdx;saveCur();closeOverlay();renderSession();requestWake();}
 async function confirmSwitchOneOff(){
   const ok=await showConfirm(`Discard your in-progress ${CUR.day} session and start a fresh one-off? Anything logged so far in ${CUR.day} will be lost.`,{okLabel:"Discard & start one-off",cancelLabel:"Keep current session"});
@@ -1412,7 +1421,9 @@ async function setHistoryOneOff(idx,on){const rec=HISTORY[idx];if(!rec)return;
   if(on){if(isOneOff(rec.day)||!PLAN[rec.day])return;rec.wasDay=rec.day;rec.day=ONEOFF_KEY;}
   else{if(!isOneOff(rec.day)||!rec.wasDay)return;rec.day=rec.wasDay;delete rec.wasDay;}
   await sset("history",HISTORY);renderHome();openHistorySession(idx);}
-function previewOneOff(){
+function previewOneOff(id){
+  if(CUR&&isOneOff(CUR.day))id=CUR.oo; // a live one-off keeps its own list
+  setOneOff(id);
   closeOverlay();
   const list=oneOffList();const ld=lastDoneOf(ONEOFF_KEY);
   let eased=0;
@@ -1850,7 +1861,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v140";
+const APP_VERSION="v141";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2445,8 +2456,8 @@ function renderTrain(summary){
   html+=`<div class="days">`;
   for(const k of DAY_LIST){const p=PLAN[k];if(!p)continue;html+=`<button class="day-btn${(!CUR&&k===nextDay)?" upnext-day":""}" onclick="previewDay('${k}')"><div class="code"><b>${k}</b></div><div class="nm">${p.name}</div><div class="ct">${p.ex.length} exercises</div></button>`;}
   html+=`</div>`;
-  { const live=!!(CUR&&isOneOff(CUR.day));const nEx=oneOffList().length;
-    html+=`<button class="day-btn oneoff-tile${live?" live":""}" onclick="previewOneOff()"><div class="oo-ic">1×</div><div><div class="code"><b>ONE-OFF</b> <span class="oo-nm">· ${esc(ONEOFF.name)}</span></div><div class="ct" style="margin-top:2px">${live?"In progress — tap to resume":`Off the rotation · ${nEx} exercises, lighter sets`}</div></div></button>`; }
+  for(const o of ONEOFFS){ const live=!!(CUR&&isOneOff(CUR.day)&&(CUR.oo||"fb")===o.id);const nEx=oneOffListOf(o).length;
+    html+=`<button class="day-btn oneoff-tile${live?" live":""}" onclick="previewOneOff('${o.id}')"><div class="oo-ic">1×</div><div><div class="code"><b>ONE-OFF</b> <span class="oo-nm">· ${esc(o.name)}</span></div><div class="ct" style="margin-top:2px">${live?"In progress — tap to resume":`Off the rotation · ${nEx} exercises, lighter sets`}</div></div></button>`; }
   { const lv=CARDIO_LIVE&&!cdLiveHere(),st=SETTINGS.cdSoloType||CARDIO_FINISHER.type,g=cdGoal(st),l=cdLast(st);
     const core=`${g.min} min${g.floors?` · ${g.floors} floors`:""}${g.dist?` · ${g.dist} km`:""}`;
     html+=`<button class="day-btn cardio-tile" style="width:100%;margin-top:10px;display:flex;align-items:center;gap:14px;text-align:left" onclick="openCardioSolo()">
@@ -5246,6 +5257,7 @@ const verEl=document.getElementById("verBadge");if(verEl)verEl.textContent=APP_V
     SETTINGS.fixJul5Reps=1;await sset("settings",SETTINGS);
   }
   CUR=await sget("current",null);
+  if(CUR&&isOneOff(CUR.day))setOneOff(CUR.oo);
   if(SETTINGS.dayOrder&&!SETTINGS.cleanedDayOrder){for(const d in SETTINGS.dayOrder){if(PLAN[d]){const pn=PLAN[d].ex.map(e=>e.n);SETTINGS.dayOrder[d]=(SETTINGS.dayOrder[d]||[]).filter((n,k,a)=>pn.includes(n)&&a.indexOf(n)===k);}}SETTINGS.cleanedDayOrder=1;await sset("settings",SETTINGS);}
   // One-time renames (see NAME_ALIASES): an exercise logged under an old name is
   // renamed everywhere — history, notes, saved day orders, an open session.
