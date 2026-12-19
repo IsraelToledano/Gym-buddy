@@ -50,6 +50,8 @@
   body.resting .ask-msg{bottom:calc(154px + env(safe-area-inset-bottom))}
   .ask-msg.show{display:block}
   .profile-btn svg{width:19px;height:19px}
+  .profile-btn.food-btn{right:48px;color:var(--teal);border-color:var(--teal);text-decoration:none}
+  .food-send{display:inline-block;margin-top:8px;font-weight:700;color:var(--teal);text-decoration:none}
   .profile-btn.has-data{border-color:var(--teal);color:var(--teal)}
   .kicker{font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:12px;color:var(--amber)}
   .ver{cursor:pointer;-webkit-appearance:none;appearance:none;font-family:'Barlow Condensed',sans-serif;font-weight:600;letter-spacing:.04em;text-transform:none;font-size:11px;color:var(--ink-faint);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1px 8px;vertical-align:1px}
@@ -936,6 +938,9 @@
 <div id="scroller">
 <div class="wrap">
   <header class="mast">
+    <a class="profile-btn food-btn" id="foodBtn" href="https://claude.ai/artifact/DJ1FvkehmZo8srxTy1BnMN" target="_blank" rel="noopener" onclick="this.href=foodAppUrl()" aria-label="Food and weight">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1-3.5 4-3.5 8h3.5"/></svg>
+    </a>
     <button class="profile-btn" id="profileBtn" aria-label="Profile">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
     </button>
@@ -1931,7 +1936,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v144";
+const APP_VERSION="v145";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2493,7 +2498,7 @@ function renderTrain(summary){
   let html="";
   html+=statRowHtml();
   if(summary&&summary.milestone){html+=`<div class="milestone-banner"><div class="ic">🎉</div><div><div class="tt">${summary.milestone} workouts logged</div><div class="dd">Since you started tracking — nice consistency.</div></div></div>`;}
-  if(summary){html+=`<div class="nudge" style="border-color:rgba(111,191,115,.4);background:rgba(111,191,115,.1)"><span>✓</span><div><b style="color:var(--green)">${isOneOff(summary.day)?"One-off logged.":summary.day+" logged."}</b>${isOneOff(summary.day)?` Rotation stays on <b>${nextSuggestedDay()}</b>.`:""} ${summary.done}/${summary.total} sets done${summary.skipped?` · ${summary.skipped} exercise${summary.skipped>1?"s":""} skipped`:""}.${kcalLineHtml(summary.kcal)}</div></div>`;
+  if(summary){html+=`<div class="nudge" style="border-color:rgba(111,191,115,.4);background:rgba(111,191,115,.1)"><span>✓</span><div><b style="color:var(--green)">${isOneOff(summary.day)?"One-off logged.":summary.day+" logged."}</b>${isOneOff(summary.day)?` Rotation stays on <b>${nextSuggestedDay()}</b>.`:""} ${summary.done}/${summary.total} sets done${summary.skipped?` · ${summary.skipped} exercise${summary.skipped>1?"s":""} skipped`:""}.${kcalLineHtml(summary.kcal)}${summary.kcal?`<a class="food-send" href="${FOOD_APP}" target="_blank" rel="noopener" onclick="this.href=foodAppUrl()">Send today's burn to Gym Bro Food →</a>`:""}</div></div>`;
     if(summary.highlights&&summary.highlights.length){
       const groups=buildMuscleSummary(summary.highlights);
       html+=`<div class="section-h">Highlights by muscle group</div>`;
@@ -3323,6 +3328,20 @@ function sessionKcal(rec){
   const cardio=cds.reduce((a,c)=>a+(cardioKcal(c)||0),0);
   return{total:lift+cardio,lift,cardio,liftMin:Math.round(liftMin),cdMin};
 }
+/* Hand-off to the Gym Bro Food app (a Claude artifact): today's total burn (sessions incl. their cardio, solo cardio, tennis)
+   rides in the link's hash as #burn-YYYYMMDD-KCAL-gb; the food app replaces
+   its "Gym Buddy" entry for that day with it, so re-sending never doubles. */
+const FOOD_APP="https://claude.ai/artifact/DJ1FvkehmZo8srxTy1BnMN";
+const TENNIS_MET={Light:5,Moderate:7.3,Hard:8};
+function sameDay(a,b){const x=new Date(a),y=new Date(b);return x.getFullYear()===y.getFullYear()&&x.getMonth()===y.getMonth()&&x.getDate()===y.getDate();}
+function dayBurn(ts){
+  const kg=bodyKg();if(!kg)return 0;let k=0;
+  HISTORY.forEach(r=>{if(r&&r.date&&sameDay(r.date,ts)){const s=sessionKcal(r);if(s)k+=s.total;}});
+  CARDIO.forEach(c=>{if(c&&c.date&&c.sessionStart==null&&sameDay(c.date,ts))k+=cardioKcal(c)||0;});
+  TENNIS.forEach(t=>{if(t&&t.date&&sameDay(t.date,ts))k+=Math.round((TENNIS_MET[t.intensity]||7.3)*kg*(+t.duration||0)/60);});
+  return Math.round(k);
+}
+function foodAppUrl(){const d=new Date(),k=dayBurn(d.getTime());const p=n=>String(n).padStart(2,"0");return FOOD_APP+(k>0?`#burn-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.min(k,9999)}-gb`:"");}
 function kcalLineHtml(k){
   if(!k)return `<div class="kcal-line"><span class="fl">🔥</span><span>Add your weight in <b>Profile</b> to see calories burned</span></div>`;
   return `<div class="kcal-line"><span class="fl">🔥</span><span><b>~${k.total} kcal</b> burned <span class="kb">· lifting ~${k.lift}${k.cardio?` · cardio ~${k.cardio}`:""}</span></span></div>`;
