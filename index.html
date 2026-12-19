@@ -1946,9 +1946,9 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v147";
+const APP_VERSION="v148";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;return s;}
-function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
+function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
    tapping a set box, record where the page is (scrollY, visual viewport, page
    height, the box's position) plus any scroll the app itself asks for. Last 8
@@ -2030,6 +2030,7 @@ function startFocusGuard(el){
 }
 let HISTORY=[],SETTINGS={alert:"sound_vibe",logReps:true,theme:"dark",dayOrder:{}},CUR=null,NOTES={},BACKMETA={at:0,count:0,lastError:null,lastAttempt:0};
 let TENNIS=[];
+let WEIGHTS=[]; // [{d:"YYYY-MM-DD",w:kg}] — morning weigh-ins, one per day
 let CARDIO=[];
 let CUSTOM_EX=[];
 let PROFILE={name:"",heightCm:"",weightKg:"",age:"",goal:""};
@@ -2681,7 +2682,7 @@ function renderProgress(){
   const goal=Math.round(days/7*CADENCE_TARGET);
   const diff=cnt-prevCnt;const pmName=new Date(pm[0],pm[1],1).toLocaleDateString(undefined,{month:"short"});
   const canPrev=ymCmp([y,m],b.min)>0,canNext=ymCmp([y,m],b.max)<0;
-  let html=`<a class="food-send" style="display:block;margin:0 0 6px" href="${FOOD_APP}#weight" target="_blank" rel="noopener" onclick="this.href=foodLink('weight')">Weight trend and calories → Gym Bro Food ↗</a><div class="section-h">Calendar</div><div class="cal"><div class="cal-top"><div class="mn">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div><div class="nav"><button ${canPrev?"":"disabled"} onclick="calNav(-1)" aria-label="previous month">‹</button><button ${canNext?"":"disabled"} onclick="calNav(1)" aria-label="next month">›</button></div></div>
+  let html=weightCardHtml()+`<div class="section-h">Calendar</div><div class="cal"><div class="cal-top"><div class="mn">${first.toLocaleDateString(undefined,{month:"long",year:"numeric"})}</div><div class="nav"><button ${canPrev?"":"disabled"} onclick="calNav(-1)" aria-label="previous month">‹</button><button ${canNext?"":"disabled"} onclick="calNav(1)" aria-label="next month">›</button></div></div>
    <div class="cal-sum"><span class="big">${cnt}</span><span class="lbl">workout${cnt===1?"":"s"} · goal ~${goal}</span>${prevCnt||cnt?`<span class="dl ${diff>0?"up":diff<0?"dn":""}">${diff>0?"▲ "+diff:diff<0?"▼ "+(-diff):"="} vs ${esc(pmName)}${isCur?` 1–${today.getDate()}`:""}</span>`:""}</div>
    <div class="cal-grid">${g}</div>
    <div class="cal-leg"><span><i class="lp"></i>Push</span><span><i class="ll"></i>Pull</span><span><i class="lf"></i>One-off</span><span><i class="lc"></i>Cardio</span><span><i class="lt"></i>Tennis</span></div></div>`;
@@ -3351,7 +3352,53 @@ function dayBurn(ts){
   TENNIS.forEach(t=>{if(t&&t.date&&sameDay(t.date,ts))k+=Math.round((TENNIS_MET[t.intensity]||7.3)*kg*(+t.duration||0)/60);});
   return Math.round(k);
 }
-function foodAppUrl(){const d=new Date(),k=dayBurn(d.getTime());const p=n=>String(n).padStart(2,"0");return FOOD_APP+(k>0?`#burn-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.min(k,9999)}-gb`:"");}
+function foodAppUrl(){const d=new Date(),k=dayBurn(d.getTime());const p=n=>String(n).padStart(2,"0");
+  // weigh-ins of the last 28 days ride along (-wt-YYYYMMDD-TENTHS…) so the food app's targets and stall check use them
+  const from=ymdLocal(new Date(Date.now()-28*864e5));const ws=WEIGHTS.filter(x=>x.d>=from).map(x=>`-${x.d.replace(/-/g,"")}-${Math.round(x.w*10)}`).join("");
+  const parts=(k>0?`burn-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${Math.min(k,9999)}-gb`:"")+(ws?`${k>0?"-":""}wt${ws}`:"");
+  return FOOD_APP+(parts?"#"+parts:"");}
+function ymdLocal(d){const p=n=>String(n).padStart(2,"0");return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+/* ---------------- weight log (Progress tab) ----------------
+   Weigh-ins live here; Progress shows weekly averages against the
+   0.25–0.4 kg/week goal. Saving today's weight also updates the profile
+   weight used for calorie estimates. */
+function wkStart(s){const [y,m,dd]=s.split("-").map(Number);const d=new Date(y,m-1,dd);d.setDate(d.getDate()-((d.getDay()+6)%7));return ymdLocal(d);}
+function weeklyW(){const m={};WEIGHTS.forEach(x=>{const k=wkStart(x.d);(m[k]=m[k]||[]).push(x.w);});return Object.keys(m).sort().map(k=>({wk:k,avg:m[k].reduce((a,b)=>a+b,0)/m[k].length,n:m[k].length}));}
+async function saveWeight(){
+  const el=document.getElementById("wIn");const w=parseFloat(el&&el.value);
+  if(!(w>30&&w<200)){showAlert("Enter your weight in kg.");return;}
+  const d=ymdLocal(new Date());WEIGHTS=WEIGHTS.filter(x=>x.d!==d).concat([{d,w:Math.round(w*10)/10}]).sort((a,b)=>a.d<b.d?-1:1);
+  await sset("weights",WEIGHTS);PROFILE.weightKg=String(Math.round(w*10)/10);await sset("profile",PROFILE);
+  renderProgress();
+}
+async function delWeight(d){WEIGHTS=WEIGHTS.filter(x=>x.d!==d);await sset("weights",WEIGHTS);renderProgress();}
+function weightCardHtml(){
+  const wk=weeklyW().slice(-12),today=ymdLocal(new Date()),tw=WEIGHTS.find(x=>x.d===today);
+  const last=wk[wk.length-1],prev=wk[wk.length-2],four=wk.length>=5?wk[wk.length-5]:null;
+  const rate=four?(four.avg-last.avg)/4:(prev&&last?prev.avg-last.avg:null);
+  const f1=v=>(Math.round(v*10)/10).toFixed(1);
+  let chart="";
+  if(wk.length){
+    const W=320,H=150,L=34,R=8,T=10,B=22,vals=wk.map(x=>x.avg).concat(WEIGHTS.filter(x=>x.d>=wk[0].wk).map(x=>x.w));
+    let lo=Math.min(...vals),hi=Math.max(...vals);const pad=Math.max(.3,(hi-lo)*.15);lo-=pad;hi+=pad;
+    const t0=new Date(wk[0].wk).getTime(),t1=new Date(wk[wk.length-1].wk).getTime()+6*864e5,X=s=>L+((new Date(s).getTime()-t0)/((t1-t0)||1))*(W-L-R),Y=v=>T+(hi-v)/(hi-lo)*(H-T-B);
+    const step=(hi-lo)>3?1:.5;let g="";
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-5}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="var(--ink-faint)">${v.toFixed(step<1?1:0)}</text>`;
+    WEIGHTS.filter(x=>x.d>=wk[0].wk).forEach(x=>g+=`<circle cx="${X(x.d)}" cy="${Y(x.w)}" r="2.6" fill="var(--ink-faint)" opacity=".5"/>`);
+    const pts=wk.map(x=>{const d=new Date(x.wk);d.setDate(d.getDate()+3);return[X(ymdLocal(d)),Y(x.avg)];});
+    if(pts.length>1)g+=`<polyline points="${pts.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--teal)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`;
+    pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="var(--card)" stroke="var(--teal)" stroke-width="2.5"/>`);
+    chart=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;margin-top:8px">${g}</svg>`;
+  }else chart=`<div style="color:var(--ink-faint);font-size:14px;margin:14px 0">Weigh in a few mornings a week and your weekly average shows here.</div>`;
+  const stat=(l,v)=>`<div><div style="font-size:12px;color:var(--ink-faint);font-weight:600">${l}</div><div style="font-weight:700;font-size:16px">${v}</div></div>`;
+  const recent=WEIGHTS.slice(-5).reverse().map(x=>`<span style="display:inline-flex;align-items:center;gap:4px;background:var(--bg2);border-radius:99px;padding:4px 6px 4px 10px;font-size:13px">${new Date(x.d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})} · <b>${f1(x.w)}</b><button onclick="delWeight('${x.d}')" aria-label="delete" style="background:none;border:0;color:var(--ink-faint);font-size:15px;padding:0 4px">×</button></span>`).join(" ");
+  return `<div class="section-h">Weight</div><div class="cal" style="padding:14px 16px">
+    <div style="display:flex;gap:8px;align-items:center"><input id="wIn" type="number" inputmode="decimal" step="0.1" placeholder="${tw?f1(tw.w):"Today's weight"}" style="flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)"><span style="color:var(--ink-faint)">kg</span><button onclick="saveWeight()" style="background:var(--teal);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:700">${tw?"Update":"Save"}</button></div>
+    ${chart}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">${stat("This week",last?f1(last.avg)+" kg":"–")}${stat("vs last week",last&&prev?`${last.avg<=prev.avg?"−":"+"}${f1(Math.abs(last.avg-prev.avg))} kg`:"–")}${stat("Pace per week",rate!=null?`${rate>=0?"−":"+"}${f1(Math.abs(rate))} kg`:"–")}${stat("Goal","−0.25 to −0.4 kg")}</div>
+    ${recent?`<div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${recent}</div>`:""}
+  </div>`;
+}
 /* ---------------- start screen ----------------
    An octagon split into four equal parts: Workout and Progress (stay here),
    Log food and Peckish (open the Gym Bro Food artifact in Claude, on the right tab, with
@@ -3389,10 +3436,10 @@ function openLauncher(){
     ${seg("p",[C,Bm,V(5),V(6),Lm],"var(--violet)","#C7B9F5",-64,62,IC.p,"PECKISH","Hungry? Ideas",true,"p")}
     ${seg("g",[C,Rm,V(3),V(4),Bm],"#2F6FCF","#8DB8F0",64,62,IC.g,"PROGRESS","Insights · weight",false,"g")}
    </svg>
-   <div class="lfoot"><span>Weigh in, today's totals</span><a href="${FOOD_APP}" target="_blank" rel="noopener" data-act="t">Gym Bro Food ↗</a></div>`;
+   <div class="lfoot"><a href="#" data-act="wi">Weigh in</a><a href="${FOOD_APP}" target="_blank" rel="noopener" data-act="t">Today's calories ↗</a></div>`;
   const go=act=>{
     if(act==="w"){closeLauncher();return;}
-    if(act==="g"){closeLauncher();goTab("progress");return;}
+    if(act==="g"||act==="wi"){closeLauncher();goTab("progress");if(act==="wi")setTimeout(()=>{const i=document.getElementById("wIn");if(i)i.focus();},150);return;}
     const mode={f:"food",p:"meals",t:"today"}[act];
     const a=document.createElement("a");a.href=foodLink(mode);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
   };
@@ -4836,7 +4883,7 @@ function markBackup(){BACKMETA={at:Date.now(),count:HISTORY.length};sset("backup
 async function doImport(){const ta=document.getElementById("impArea");if(!ta)return;let data;try{data=JSON.parse(ta.value);}catch(e){await showAlert("That doesn't look like valid backup text.");return;}
   if(!data||!Array.isArray(data.history)){await showAlert("No history found in that backup.");return;}
   if(!(await showConfirm(`Restore ${data.history.length} session(s)? This replaces your current saved history, notes, and profile.`)))return;
-  HISTORY=data.history;if(data.settings)SETTINGS=Object.assign(SETTINGS,data.settings);if(data.notes)NOTES=data.notes;if(data.profile)PROFILE=Object.assign({heightCm:"",weightKg:"",age:"",goal:""},data.profile);if(Array.isArray(data.tennis))TENNIS=data.tennis;if(Array.isArray(data.cardio))CARDIO=data.cardio;if(Array.isArray(data.customEx)){CUSTOM_EX=data.customEx;CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;});}
+  HISTORY=data.history;if(data.settings)SETTINGS=Object.assign(SETTINGS,data.settings);if(data.notes)NOTES=data.notes;if(data.profile)PROFILE=Object.assign({heightCm:"",weightKg:"",age:"",goal:""},data.profile);if(Array.isArray(data.tennis))TENNIS=data.tennis;if(Array.isArray(data.weights)){WEIGHTS=data.weights;await sset("weights",WEIGHTS);}if(Array.isArray(data.cardio))CARDIO=data.cardio;if(Array.isArray(data.customEx)){CUSTOM_EX=data.customEx;CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;});}
   await sset("history",HISTORY);await sset("settings",SETTINGS);await sset("notes",NOTES);await sset("profile",PROFILE);await sset("tennis",TENNIS);await sset("cardio",CARDIO);await sset("customEx",CUSTOM_EX);updateProfileBtnState();applyTheme();showImport=false;renderHome();await showAlert("Restored "+HISTORY.length+" session(s).");}
 
 /* ---------------- clock ---------------- */
@@ -5415,7 +5462,7 @@ const verEl=document.getElementById("verBadge");if(verEl)verEl.textContent=APP_V
   // v53 routine revision: clear the old per-day order overrides once so the new default routine (PLAN) applies.
   if((SETTINGS.routineRev||0)<53){["A1","A2","B1","B2"].forEach(d=>{delete SETTINGS.dayOrder[d];});SETTINGS.routineRev=53;await sset("settings",SETTINGS);}
   applyTheme();
-  HISTORY=await sget("history",[]);NOTES=await sget("notes",{});BACKMETA=await sget("backupMeta",{at:0,count:0,lastError:null,lastAttempt:0});PROFILE=await sget("profile",PROFILE);TENNIS=await sget("tennis",[]);CARDIO=await sget("cardio",[]);CARDIO_LIVE=await sget("cardioLive",null);CUSTOM_EX=await sget("customEx",[]);CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});applyRoutine(await sget("routine",null));updateProfileBtnState();
+  HISTORY=await sget("history",[]);NOTES=await sget("notes",{});BACKMETA=await sget("backupMeta",{at:0,count:0,lastError:null,lastAttempt:0});PROFILE=await sget("profile",PROFILE);TENNIS=await sget("tennis",[]);WEIGHTS=await sget("weights",[]);CARDIO=await sget("cardio",[]);CARDIO_LIVE=await sget("cardioLive",null);CUSTOM_EX=await sget("customEx",[]);CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});applyRoutine(await sget("routine",null));updateProfileBtnState();
   if(!SETTINGS.fixJul5Reps){
     let fixed=false;
     HISTORY.forEach(h=>{const d=new Date(h.date);if(h.day!=="B1"||d.getFullYear()!==2026||d.getMonth()!==6||d.getDate()!==5)return;
