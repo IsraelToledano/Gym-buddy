@@ -1996,7 +1996,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v153";
+const APP_VERSION="v154";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -3536,7 +3536,8 @@ function foodMatch(t,g){const ks=["kcal","p","c","f","veg","fruit"];return fr(10
 // A stall: weekly averages (3+ weigh-ins) down less than 0.1 kg over 3 weeks.
 function foodStall(){const wk=weeklyW().filter(x=>x.n>=3);if(wk.length<4)return false;const a=wk[wk.length-4].avg,b=wk[wk.length-1].avg;return a-b<0.1&&foodBase()-100>=1400;}
 async function foodSave(){await sset("food",FOOD);await sset("foodCalib",FOOD_CALIB);await sset("dishes",DISHES);await sset("foodSet",FOOD_SET);foodBackupSoon();}
-let foodBkT=null;function foodBackupSoon(){if(!SETTINGS.ghToken)return;clearTimeout(foodBkT);foodBkT=setTimeout(()=>{if(!CUR)githubBackup();},5*60000);}
+let foodBkT=null,FOOD_DIRTY=false;function foodBackupSoon(){if(!SETTINGS.ghToken)return;FOOD_DIRTY=true;clearTimeout(foodBkT);foodBkT=setTimeout(foodFlush,20000);}
+function foodFlush(){clearTimeout(foodBkT);if(!FOOD_DIRTY||CUR||!SETTINGS.ghToken)return;FOOD_DIRTY=false;githubBackup();}
 function foodFind(name){if(!name)return null;const k=String(name).toLowerCase().trim();if(FOOD_BY[k])return FOOD_BY[k];
   const ws=k.split(/[^a-z0-9%]+/).filter(w=>w.length>2);if(!ws.length)return null;let best=null,bs=0;
   FOODS.forEach(f=>{const fw=f.n.toLowerCase().split(/[^a-z0-9%]+/).filter(w=>w.length>2);const hit=ws.filter(w=>fw.includes(w)).length;const sc=hit/Math.max(ws.length,fw.length);if(sc>bs){bs=sc;best=f;}});
@@ -3655,7 +3656,7 @@ async function foodRunPending(manual,onlyId){if(foodPBusy)return;foodPBusy=true;
   for(const [d,e] of foodPendingList()){if(onlyId&&e.id!==onlyId)continue;let j;
     try{j=await foodAsk({mode:"text",note:e.pending,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(err){if(manual)showAlert(err.status===429?"The free AI allowance is used up for today. It resets at "+aiReset()+".":err.message);break;}
     e.items=j.items.map(fromAI);if(j.title)e.title=j.title;delete e.pending;e.review=true;done++;await foodSave();}
-  foodPBusy=false;if(done&&TAB==="food")renderFood();}
+  foodPBusy=false;if(done&&!CUR&&(TAB==="food"||TAB==="progress"))renderHome();}
 /* ---- the result / edit sheet ---- */
 function foodOpen(id){const e=dayFoods(FOOD_DAY).find(x=>x.id===id);if(e)foodResult(JSON.parse(JSON.stringify(e)));}
 function foodResult(e){FOOD_EDIT=e;foodResultDraw();}
@@ -3737,18 +3738,18 @@ async function foodRunQueue(manual){if(foodQBusy)return;foodQBusy=true;
   }catch(e){}foodQBusy=false;if(TAB==="food")renderFood();}
 
 /* ---- Progress: calories eaten vs target, last 14 days ---- */
-function foodTrendHtml(){const days=[];for(let i=13;i>=0;i--)days.push(ymdLocal(new Date(Date.now()-i*864e5)));
+function foodTrendHtml(){const first=Object.keys(FOOD).filter(d=>FOOD[d].length).sort()[0];const days=[];for(let i=13;i>=0;i--){const d=ymdLocal(new Date(Date.now()-i*864e5));if(first&&d>=first)days.push(d);}
   const rows=days.map(d=>({d,e:fr(dayTotals(d).kcal),g:foodTargets(d).kcal,n:dayFoods(d).length}));const logged=rows.filter(r=>r.n);
-  let h=`<div class="section-h">Calories, last 14 days</div><div class="cal" style="padding:14px 16px">`;
-  if(logged.length<2)return h+`<div style="color:var(--ink-faint);font-size:14px">${logged.length?"Day 1 of tracking.":"Nothing logged yet."} From the second day, each day's calories show here against its target, so you can see where to eat less.</div></div>`;
-  const W=320,H=130,B=18,max=Math.max(...rows.map(r=>Math.max(r.e,r.g)))*1.1,bw=(W-8)/14;let g="";
+  let h=`<div class="section-h">Calories by day</div><div class="cal" style="padding:14px 16px">`;
+  if(!logged.length)return h+`<div style="color:var(--ink-faint);font-size:14px">Nothing logged yet. Each day you log shows here against its target, so you can see where to eat less.</div></div>`;
+  const W=320,H=130,B=18,max=Math.max(...rows.map(r=>Math.max(r.e,r.g)))*1.1,bw=(W-8)/Math.max(7,rows.length);let g="";
   rows.forEach((r,k)=>{const x=4+k*bw,y=v=>H-B-(v/max)*(H-B-6);if(r.n)g+=`<rect x="${x+3}" y="${y(r.e)}" width="${bw-6}" height="${H-B-y(r.e)}" rx="3" fill="${r.e>r.g*1.05?"var(--amber)":"var(--teal)"}"/>`;
     g+=`<line x1="${x+1}" x2="${x+bw-1}" y1="${y(r.g)}" y2="${y(r.g)}" stroke="var(--ink-faint)" stroke-width="2" stroke-dasharray="3 2"/>`;
-    if(k%2===0)g+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" font-size="9" fill="var(--ink-faint)">${new Date(r.d+"T12:00").getDate()}</text>`;});
+    if(rows.length<=7||k%2===0)g+=`<text x="${x+bw/2}" y="${H-4}" text-anchor="middle" font-size="9" fill="var(--ink-faint)">${new Date(r.d+"T12:00").getDate()}</text>`;});
   const avgE=fr(logged.reduce((a,r)=>a+r.e,0)/logged.length),avgG=fr(logged.reduce((a,r)=>a+r.g,0)/logged.length),on=logged.filter(r=>Math.abs(r.e-r.g)<=r.g*.1).length;
   const st=(l,v)=>`<div><div style="font-size:12px;color:var(--ink-faint);font-weight:600">${l}</div><div style="font-weight:700;font-size:16px">${v}</div></div>`;
   return h+`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg><div style="font-size:12px;color:var(--ink-faint);margin-top:2px">Bars: eaten · dashes: that day's target</div>
-   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px">${st("Avg eaten",avgE.toLocaleString())}${st("Avg target",avgG.toLocaleString())}${st("Within 10%",on+" of "+logged.length+" days")}</div></div>`;}
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px">${st("Avg eaten",avgE.toLocaleString())}${st("Avg target",avgG.toLocaleString())}${st("Within 10%",on+" of "+logged.length+(logged.length===1?" day":" days"))}</div></div>`;}
 
 
 /* One-time: the meal logged in the Claude version of the food app on Dec 19 comes over. */
@@ -3803,7 +3804,10 @@ function openLauncher(){
   el.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const t=e.target.closest("[data-act]");if(t){e.preventDefault();go(t.dataset.act);}});
   document.body.appendChild(el);
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof foodPendingList==="function"&&foodPendingList().length)setTimeout(()=>foodRunPending(false),800);});
+document.addEventListener("visibilitychange",()=>{if(typeof foodPendingList!=="function")return;if(document.hidden){foodFlush();return;}
+  setTimeout(()=>{if(foodPendingList().length)foodRunPending(false);if(FOOD_QN)foodRunQueue(false);},800);});
+// While the app is open, waiting entries are retried every 10 minutes (e.g. right after the allowance resets).
+setInterval(()=>{if(document.hidden||typeof foodPendingList!=="function")return;if(foodPendingList().length)foodRunPending(false);if(FOOD_QN)foodRunQueue(false);},10*60000);
 let launcherHiddenAt=0;
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){launcherHiddenAt=Date.now();return;}
