@@ -1576,10 +1576,33 @@ function previewOneOff(id){
   </div></div>`;
   document.getElementById("overlayMount").innerHTML=html;
 }
+/* Exercises deleted "long term" from a day of the built-in routine are kept as
+   a list in SETTINGS.dayRemoved ({A1:[names]}) rather than as a full copy of the
+   routine: the built-in plan stays live (later updates still arrive) and the
+   list travels with the normal backup. A custom routine is edited directly. */
+function withoutRemoved(day,p){
+  const rm=(SETTINGS.dayRemoved&&SETTINGS.dayRemoved[day])||[];if(!p.ex.some(e=>rm.includes(e.n)))return p;
+  const of=p.optFrom||OPTIONAL_FROM; // the cut line moves up with it, so nothing optional turns into a must-have
+  return Object.assign({},p,{ex:p.ex.filter(e=>!rm.includes(e.n)),optFrom:Math.max(1,of-p.ex.slice(0,of).filter(e=>rm.includes(e.n)).length)});
+}
+function currentRoutine(){
+  if(ROUTINE)return ROUTINE;
+  const R=builtinRoutine();for(const k in R.days)R.days[k]=withoutRemoved(k,R.days[k]);return R;
+}
+async function removeFromRoutine(day,name){
+  if(ROUTINE){
+    const R=JSON.parse(JSON.stringify(ROUTINE)),d=R.days[day],i=d?d.ex.findIndex(x=>x.n===name):-1;if(i<0)return;
+    d.ex.splice(i,1);if(d.optFrom!=null&&i<d.optFrom)d.optFrom=Math.max(1,d.optFrom-1);
+    R.savedAt=Date.now();await sset("routine",R);applyRoutine(R);
+  }else{
+    const all=SETTINGS.dayRemoved=SETTINGS.dayRemoved||{};all[day]=uniqNames((all[day]||[]).concat(name));
+    await sset("settings",SETTINGS);applyRoutine(null);
+  }
+}
 function applyRoutine(R){
   ROUTINE=R&&R.order&&R.days?R:null;
   for(const k in PLAN)delete PLAN[k];
-  if(!ROUTINE){for(const k in BUILTIN_PLAN)PLAN[k]=BUILTIN_PLAN[k];ROT=DEFAULT_ROT.slice();DAY_LIST=DEFAULT_DAYS.slice();}
+  if(!ROUTINE){for(const k in BUILTIN_PLAN)PLAN[k]=withoutRemoved(k,BUILTIN_PLAN[k]);ROT=DEFAULT_ROT.slice();DAY_LIST=DEFAULT_DAYS.slice();}
   else{
     ROUTINE.order.forEach(k=>{const d=ROUTINE.days[k];if(!d)return;
       const ex=d.ex.filter(x=>LIB[x.n]).map(x=>Object.assign({},LIB[x.n],{sets:x.sets,reps:x.reps,rest:x.rest,main:x.main?1:0}));
@@ -2000,7 +2023,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v156";
+const APP_VERSION="v157";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2996,7 +3019,7 @@ function renderSession(){
     const swapOpts=getSwapOptions(name);
     const liveVB=uskip?null:computeExVolumeInsight(name);
     const hlHtml=`<div id="hl-${i}">${liveVB?renderHighlightBadge(liveVB):""}</div>`;
-    html+=`<div class="${cls.join(" ")}" id="ex-${i}" data-name="${name}"><div class="ex-btn" role="button" tabindex="0" aria-expanded="${exp}" onclick="toggleEx(${i})" onkeydown="if(event.key==='Enter')toggleEx(${i})"><span class="drag-handle" data-idx="${i}" aria-label="drag to reorder" onclick="event.stopPropagation()">${DRAG_SVG}</span><span class="rank">${rankInner}</span><span><span class="ex-name">${ex.n}</span>${tags.length?`<span class="tags">${tags.join("")}</span>`:""}</span><span class="ex-right">${swapOpts.length?`<button class="swap-btn" onclick="event.stopPropagation();openSwap(${i})" aria-label="swap exercise">${SWAP_SVG}</button>`:""}<span class="setcount">${uskip?"Skipped":`<b>${dn}</b>/${total}`}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></div><div class="ex-body"><div class="inner"><div class="panel">${exp?animHtml(ex.n):""}${topHtml}<div class="setgrid">${rows}</div>${hlHtml}<div id="ef-${i}">${effortHtml(i)}</div><button class="addset" onclick="addSet(${i})">+ Add set</button><div style="margin-top:14px">${statsHtml}</div><div class="btnrow"><button class="formtog skiptog${uskip?" active":""}" onclick="event.stopPropagation();toggleSkipEx(${i})">${uskip?"↺ Undo":"⤼ Skip"}</button><button class="formtog" onclick="toggleCues(this)">Cues ▾</button>${trendBtnHtml}${noteBtnHtml}</div><div class="cues">${cues}</div>${noteBlock}</div></div></div></div>`;
+    html+=`<div class="${cls.join(" ")}" id="ex-${i}" data-name="${name}"><div class="ex-btn" role="button" tabindex="0" aria-expanded="${exp}" onclick="toggleEx(${i})" onkeydown="if(event.key==='Enter')toggleEx(${i})"><span class="drag-handle" data-idx="${i}" aria-label="drag to reorder" onclick="event.stopPropagation()">${DRAG_SVG}</span><span class="rank">${rankInner}</span><span><span class="ex-name">${ex.n}</span>${tags.length?`<span class="tags">${tags.join("")}</span>`:""}</span><span class="ex-right">${swapOpts.length?`<button class="swap-btn" onclick="event.stopPropagation();openSwap(${i})" aria-label="swap exercise">${SWAP_SVG}</button>`:""}<span class="setcount">${uskip?"Skipped":`<b>${dn}</b>/${total}`}</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span></div><div class="ex-body"><div class="inner"><div class="panel">${exp?animHtml(ex.n):""}${topHtml}<div class="setgrid">${rows}</div>${hlHtml}<div id="ef-${i}">${effortHtml(i)}</div><button class="addset" onclick="addSet(${i})">+ Add set</button><div style="margin-top:14px">${statsHtml}</div><div class="btnrow"><button class="formtog skiptog${uskip?" active":""}" onclick="event.stopPropagation();toggleSkipEx(${i})">${uskip?"↺ Undo":"⤼ Skip"}</button><button class="formtog skiptog" onclick="event.stopPropagation();deleteEx(${i})">✕ Delete</button><button class="formtog" onclick="toggleCues(this)">Cues ▾</button>${trendBtnHtml}${noteBtnHtml}</div><div class="cues">${cues}</div>${noteBlock}</div></div></div></div>`;
   });
   cds.filter(s=>s.pos==null||s.pos>=names.length).forEach(s=>{cdSeen++;html+=cdCardHtml(s,names.length+cdSeen,CUR.cdOpen===s.id);});
   html+=`</div><div class="addrow"><button class="tool-btn" onclick="openAddExercise()">+ Add exercise</button><button class="tool-btn cdadd" onclick="cdAdd()">+ Add cardio</button></div><div class="finishbar"><button class="btn ghost" onclick="discardSession()">Discard</button><button class="btn primary" onclick="finishSession()">Finish &amp; save</button></div>`;
@@ -3067,7 +3090,7 @@ function restSec(r){const m=String(r||"").match(/(\d+)(?:\s*[–-]\s*(\d+))?/);r
 function repParts(r){const m=String(r||"").match(/^(\d+)\s*[–-]\s*(\d+)(.*)$/);return m?{lo:+m[1],hi:+m[2],suf:m[3]||""}:{lo:8,hi:12,suf:""};}
 function openRoutineEditor(mode,R){
   closeOverlay();
-  if(!RE||R){const src=R||(ROUTINE?ROUTINE:builtinRoutine());RE={mode,R:JSON.parse(JSON.stringify(src)),day:null,open:-1,pick:false,q:""};RE.day=RE.R.order[0];}
+  if(!RE||R){const src=R||currentRoutine();RE={mode,R:JSON.parse(JSON.stringify(src)),day:null,open:-1,pick:false,q:""};RE.day=RE.R.order[0];}
   RE.mode=mode;renderRoutineEditor();
 }
 function reDay(){return RE.R.days[RE.day];}
@@ -3138,9 +3161,10 @@ async function reSave(){
   if(empty.length&&!(await showConfirm(`${empty.join(", ")} ${empty.length>1?"have":"has"} no exercises and will be left out.`,{okLabel:"Save anyway",cancelLabel:"Back"})))return;
   empty.forEach(k=>{delete R.days[k];});R.order=R.order.filter(k=>R.days[k]);
   // The built-in routine saved unchanged stays built-in (so later updates to it still reach you).
-  if(!ROUTINE&&JSON.stringify(R)===JSON.stringify(builtinRoutine())){RE=null;SETTINGS.onboarded=SETTINGS.onboarded||(HISTORY.length?0:1);await sset("settings",SETTINGS);closeOverlay();if(CUR&&PLAN[CUR.day])renderSession();else renderHome();return;}
+  if(!ROUTINE&&JSON.stringify(R)===JSON.stringify(currentRoutine())){RE=null;SETTINGS.onboarded=SETTINGS.onboarded||(HISTORY.length?0:1);await sset("settings",SETTINGS);closeOverlay();if(CUR&&PLAN[CUR.day])renderSession();else renderHome();return;}
   R.savedAt=Date.now();
   await sset("routine",R);applyRoutine(R);
+  delete SETTINGS.dayRemoved; // the saved routine already leaves those out
   SETTINGS.dayOrder=SETTINGS.dayOrder||{};R.order.forEach(k=>{delete SETTINGS.dayOrder[k];});
   const was=RE.mode;RE=null;SETTINGS.onboarded=1;await sset("settings",SETTINGS);
   closeOverlay();
@@ -4606,6 +4630,35 @@ function toggleSkipEx(i){
   touchActivity();saveCur();
   if(log.skipped)collapseAndAdvance(i,"skip");else renderSession();
 }
+/* Takes an exercise out of today's list completely. Unlike a skip it leaves no
+   row behind, isn't saved as skipped, and doesn't carry over to the next
+   workout. For an exercise in the day's routine it also asks: one-off, or long term? */
+async function deleteEx(i){
+  const name=CUR.order[i],lg=CUR.ex[name],day=CUR.day;if(!lg)return;
+  const base=(CUR.swapOf&&CUR.swapOf[name])||name; // a swapped-in exercise stands for the routine's own one
+  const n=lg.sets.filter(x=>setComplete(NAME_INDEX[name],x)).length;
+  const warn=n?`The ${n===1?"set":n+" sets"} you logged on it today will be deleted too.`:"";
+  let forGood=false;
+  if(planDef(day,base)&&PLAN[day].ex.length>1){
+    const c=await showChoice(`Delete ${name}?`,`${warn?warn+" ":""}Is this a one-off, or do you want ${base===name?"it":base} out of ${day} long term?`,
+      [`Just today · back next ${day}`,`Long term · take ${base===name?"it":base} out of ${day}`],"Past workouts stay in your history either way.");
+    if(c==null)return;forGood=c===1;
+  }else if(!(await showConfirm(`Delete ${name} from today's workout?${warn?" "+warn:""}`,{okLabel:"Delete",cancelLabel:"Keep"})))return;
+  // The list can re-order itself while the question is open — look it up again.
+  if(!CUR||CUR.day!==day)return;
+  const at=CUR.order.indexOf(name);if(at<0)return;
+  const len=CUR.order.length;
+  CUR.order.splice(at,1);delete CUR.ex[name];
+  ["swapOf","extra","wasPri"].forEach(k=>{if(CUR[k])delete CUR[k][name];});
+  if(CUR.carried)delete CUR.carried[base];
+  if(CUR.added)CUR.added=CUR.added.filter(x=>x!==name);
+  // Cardio cards keep their place between the same exercises.
+  if(Array.isArray(CUR.cardio))CUR.cardio.forEach(s=>{if(s.pos!=null&&s.pos<len&&s.pos>at)s.pos--;});
+  if(forGood)await removeFromRoutine(day,base);
+  NEED_MEMO=null;touchActivity();setOpenIdx(nextOpenIdx());renderSession();
+  if(openIdx>=0)scrollExToTop(openIdx,false);
+  showExToast({icon:"✕",text:forGood?`${esc(base)} is out of ${esc(day)} from now on`:`${esc(name)} removed from today`});
+}
 function isHandledEx(name){
   const lg=CUR.ex[name];if(!lg)return true;
   if(lg.skipped)return true;
@@ -5136,7 +5189,7 @@ async function finishSession(){
   // The list now re-orders itself by progress, so only a manual drag counts as
   // "you changed the order" — and only the plan exercises' order gets saved.
   const planNow=PLAN[rec.day]?CUR.order.filter(n=>PLAN[rec.day].ex.some(e=>e.n===n)):[];
-  const orderChanged=!!CUR.userReordered&&!!PLAN[rec.day]&&JSON.stringify(planNow)!==JSON.stringify(getDayOrderNames(rec.day));
+  const orderChanged=!!CUR.userReordered&&!!PLAN[rec.day]&&JSON.stringify(planNow)!==JSON.stringify(getDayOrderNames(rec.day).filter(n=>planNow.includes(n))); // one deleted or swapped today isn't a re-order
   HISTORY.push(rec);await sset("history",HISTORY);CUR=null;await sset("current",null);
   const milestone=MILESTONES.includes(HISTORY.length)?HISTORY.length:null;
   if(orderChanged){
@@ -5355,7 +5408,8 @@ function markBackup(){BACKMETA={at:Date.now(),count:HISTORY.length};sset("backup
 async function doImport(){const ta=document.getElementById("impArea");if(!ta)return;let data;try{data=JSON.parse(ta.value);}catch(e){await showAlert("That doesn't look like valid backup text.");return;}
   if(!data||!Array.isArray(data.history)){await showAlert("No history found in that backup.");return;}
   if(!(await showConfirm(`Restore ${data.history.length} session(s)? This replaces your current saved history, notes, and profile.`)))return;
-  HISTORY=data.history;if(data.settings)SETTINGS=Object.assign(SETTINGS,data.settings);if(data.notes)NOTES=data.notes;if(data.profile)PROFILE=Object.assign({heightCm:"",weightKg:"",age:"",goal:""},data.profile);if(Array.isArray(data.tennis))TENNIS=data.tennis;if(Array.isArray(data.weights)){WEIGHTS=data.weights;await sset("weights",WEIGHTS);}if(data.food&&typeof data.food==="object"){FOOD=data.food;FOOD_CALIB=data.foodCalib||[];DISHES=data.dishes||[];if(data.foodSet)FOOD_SET=data.foodSet;if(Array.isArray(data.myFoods))MY_FOODS=data.myFoods;if(data.myAlias)MY_ALIAS=data.myAlias;await sset("myFoods",MY_FOODS);await sset("myAlias",MY_ALIAS);await foodSave();}if(Array.isArray(data.cardio))CARDIO=data.cardio;if(Array.isArray(data.customEx)){CUSTOM_EX=data.customEx;CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;});}
+  HISTORY=data.history;if(data.settings)SETTINGS=Object.assign(SETTINGS,data.settings);if(data.notes)NOTES=data.notes;if(data.profile)PROFILE=Object.assign({heightCm:"",weightKg:"",age:"",goal:""},data.profile);if(Array.isArray(data.tennis))TENNIS=data.tennis;if(Array.isArray(data.weights)){WEIGHTS=data.weights;await sset("weights",WEIGHTS);}if(data.food&&typeof data.food==="object"){FOOD=data.food;FOOD_CALIB=data.foodCalib||[];DISHES=data.dishes||[];if(data.foodSet)FOOD_SET=data.foodSet;if(Array.isArray(data.myFoods))MY_FOODS=data.myFoods;if(data.myAlias)MY_ALIAS=data.myAlias;await sset("myFoods",MY_FOODS);await sset("myAlias",MY_ALIAS);await foodSave();}if(Array.isArray(data.cardio))CARDIO=data.cardio;if(Array.isArray(data.customEx)){CUSTOM_EX=data.customEx;CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});}
+  applyRoutine(ROUTINE); // the restored settings may take exercises out of the built-in days
   await sset("history",HISTORY);await sset("settings",SETTINGS);await sset("notes",NOTES);await sset("profile",PROFILE);await sset("tennis",TENNIS);await sset("cardio",CARDIO);await sset("customEx",CUSTOM_EX);updateProfileBtnState();applyTheme();showImport=false;renderHome();await showAlert("Restored "+HISTORY.length+" session(s).");}
 
 /* ---------------- clock ---------------- */
