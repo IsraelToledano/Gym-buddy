@@ -971,7 +971,11 @@
   .cdpr{color:var(--amber-bright);font-weight:700}
   .cd-bigstart{width:100%;background:var(--teal);color:#0d1f1c;border:none;border-radius:14px;padding:15px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:23px;letter-spacing:.04em;text-transform:uppercase;margin:4px 0 6px}
   .cd-hint{font-size:12px;color:var(--ink-faint);text-align:center;line-height:1.4}
-  .btnrow .cd-fin{margin-left:auto;background:var(--amber);color:#1a120a;border:none;border-radius:9px;padding:6px 14px;font-weight:700;font-size:12px;flex:none;white-space:nowrap}
+  .cd-ctrls{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+  .cd-ctrls button{border-radius:12px;padding:13px 8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px;letter-spacing:.03em;white-space:nowrap}
+  .cd-pause{background:none;border:1.5px solid var(--teal);color:var(--teal)}
+  .cd-pause.on{background:var(--teal);color:#0d1f1c}
+  .cd-fin{background:var(--amber);border:1.5px solid var(--amber);color:#1a120a}
   .addrow{display:flex;gap:8px;margin-top:10px}
   .addrow .tool-btn{flex:1;padding:12px 8px}
   .tool-btn.cdadd{color:var(--teal);border-color:rgba(84,185,168,.45)}
@@ -1996,7 +2000,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v155";
+const APP_VERSION="v156";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -4017,15 +4021,17 @@ function cdPanelHtml(c){
   if(!L)h+=cdImgHtml(t);
   h+=`<div class="targetrow"><span class="goal-badge cdg">🎯 Goal ${cdGoalTxt(g)}</span>${last?`<span class="lasttime">Last: <b>${cdRecBits(last)}</b> <span class="ago">(${daysAgoTxt(last.date)})</span></span>`:`<span class="lasttime">First ${esc(t.toLowerCase())} session here — it sets the baseline.</span>`}</div>`;
   if(c.skipped&&!L&&!R)return h+`<div class="btnrow"><button class="formtog skiptog active" onclick="cdSkip('${c.id}')">↺ Undo skip</button></div>`;
-  if(L){h+=cdTimeBlockHtml(cdElapsedMs(),g,{live:1,paused:!!L.pausedAt,started:L.startedAt});h+=cdFieldsHtml(t,L.vals||{},false,g,"L");h+=`<div id="cdCmp" data-type="${t}">${cdCmpHtml(t,"L")}</div>`;}
+  if(L){h+=cdTimeBlockHtml(cdElapsedMs(),g,{live:1,paused:!!L.pausedAt,started:L.startedAt});h+=cdCtrlsHtml(!!L.pausedAt);h+=cdFieldsHtml(t,L.vals||{},false,g,"L");h+=`<div id="cdCmp" data-type="${t}">${cdCmpHtml(t,"L")}</div>`;}
   else if(R){h+=cdTimeBlockHtml(cdRecMs(R),g,{done:R.date});h+=cdFieldsHtml(t,R,true,g,R.date);h+=`<div id="cdCmp" data-type="${t}">${cdCmpHtml(t,R.date)}</div>`;}
   else h+=`<button class="cd-bigstart" onclick="cdStart('${c.id}')">▶ Start ${esc(t.toLowerCase())}</button><div class="cd-hint">The timer keeps going past the goal — every extra minute is logged.${c.solo?"":" On another machine? ⇄ switches it."}</div>`;
   h+=cdBestsHtml(t,cdBests(t));
   const trend=CARDIO.some(x=>x.type===t)?`<button class="trendbtn" onclick="openCdTrend('${t}',${c.solo?1:0})">Trend ›</button>`:"";
-  if(L)h+=`<div class="btnrow"><button class="formtog" onclick="cdPause()">${L.pausedAt?"▶ Resume":"Ⅱ Pause"}</button>${trend}<button class="cd-fin" onclick="cdFinish()">■ Finish</button></div>`;
+  if(L)h+=trend?`<div class="btnrow">${trend}</div>`:"";
   else if(R)h+=`<div class="btnrow">${trend}<button class="formtog skiptog" onclick="cdDelete(${R.date})">✕ Delete</button></div>`;
   else h+=`<div class="btnrow">${c.solo?"":`<button class="formtog skiptog" onclick="cdSkip('${c.id}')">⤼ Skip</button>`}${trend}</div>`;
   return h;}
+// Pause / Finish for the running cardio, full size right under the clock.
+function cdCtrlsHtml(paused){return `<div class="cd-ctrls"><button class="cd-pause${paused?" on":""}" onclick="cdPause()">${paused?"▶ Resume":"Ⅱ Pause"}</button><button class="cd-fin" onclick="cdFinish()">■ Finish</button></div>`;}
 function cdTimeBlockHtml(ms,g,o){const gm=g.min*60000,over=ms>=gm,geo=cdGeo(ms,gm),id=x=>o.live?` id="${x}"`:"";
   return `<div class="cdl${over?" over":""}${o.paused?" paused":""}"${id("cdLive")}><div class="row1"><span class="big"${id("cdBig")}>${fmtMS(ms)}</span><span class="of"${id("cdOf")}>${over?`goal ${g.min}:00 ✓`:`/ ${g.min}:00`}</span></div>
     <div class="bar"><i class="b1"${id("cdB1")} style="width:${geo.b1}%"></i><i class="b2"${id("cdB2")} style="left:${geo.b1}%;width:${geo.b2}%"></i><b class="gm"${id("cdGm")} style="left:${geo.b1}%;${over?"":"display:none"}"></b></div>
