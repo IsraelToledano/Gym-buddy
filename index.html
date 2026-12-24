@@ -812,6 +812,12 @@
   .fb-leg{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--ink-faint)}
   .fb-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
   .fb-leg .lb{background:rgba(42,140,122,.3)}.fb-leg .lw{background:repeating-linear-gradient(135deg,rgba(42,140,122,.55) 0 3px,rgba(42,140,122,.2) 3px 6px)}.fb-leg .le{background:var(--ink);opacity:.55;width:3px}
+  .fd-log{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 8px}
+  .fd-log button{background:var(--teal);color:#fff;border:0;border-radius:16px;padding:14px 4px;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.fd-log button span{font-size:22px}.fd-log button:active{opacity:.8}
+  .fd-wi{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;font-weight:700;color:var(--ink);font-size:14px;margin-bottom:12px}
+  .fd-wf{margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:12px}.fd-wh{font-weight:700;font-size:14px;margin-bottom:4px}
+  .fd-wf .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:15px}.fd-wf .r b{font-size:17px;white-space:nowrap}.fd-wf small{display:block;color:var(--ink-faint);font-size:12px;margin-top:1px}
+  .fd-wf .r.tot{border-top:2px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:700}.fd-wf .r.tot b{color:var(--teal);font-size:20px}.fd-wf .r.minus b{color:var(--amber)}
   .fd-ex{font-size:13px;color:var(--ink-dim);margin-top:10px;text-align:left;line-height:1.4}
   .fd-def{margin-top:10px;text-align:left;font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(42,140,122,.1);color:var(--ink)}
   .fd-def.bad{background:rgba(224,122,47,.12)}.fd-def small{display:block;color:var(--ink-faint);font-size:12px;margin-top:2px}
@@ -2057,7 +2063,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v160";
+const APP_VERSION="v161";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -3816,9 +3822,9 @@ function renderFood(){
   const today=ymdLocal(new Date());if(!FOOD_DAY||FOOD_DAY>today)FOOD_DAY=today;const d=FOOD_DAY;
   const t=dayTotals(d),g=foodTargets(d),left=g.kcal-fr(t.kcal),isT=d===today;
   const lbl=isT?"Today":new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
-  let html=`<div class="fd-nav"><button onclick="foodDay(-1)" aria-label="previous day">‹</button><span>${lbl}</span><button onclick="foodDay(1)" ${isT?"disabled":""} aria-label="next day">›</button></div>`+foodSummaryHtml(d,t,g);
+  let html=navLinks([["progress","📈","Progress"],["train","🏋️","Workouts"]])+`<div class="fd-log"><button onclick="FOOD_WHATIF=false;foodPhoto()"><span>📷</span>Photo</button><button onclick="foodType()"><span>🎙️</span>Say or write</button><button onclick="foodSearch()"><span>🔎</span>From the list</button></div>
+  <button class="fd-wi" onclick="foodWhatIf()">🤔 What if I eat…?</button><div class="fd-nav"><button onclick="foodDay(-1)" aria-label="previous day">‹</button><span>${lbl}</span><button onclick="foodDay(1)" ${isT?"disabled":""} aria-label="next day">›</button></div>`+foodSummaryHtml(d,t,g);
   if(foodStall())html+=`<div class="nudge"><span>⚖️</span><div><b>Your weekly average hasn't dropped in 3 weeks.</b> Lower the daily base by 100 calories? <button class="fs-link" onclick="foodAdj(-100)">Lower to ${(foodBase()-100).toLocaleString()}</button></div></div>`;
-  html+=`<div class="fd-acts"><button onclick="FOOD_WHATIF=false;foodPhoto()"><span>📷</span>Photo</button><button onclick="foodType()"><span>🎙️</span>Write or say</button><button onclick="foodSearch()"><span>🔎</span>From the list</button><button onclick="foodWhatIf()"><span>🤔</span>What if I eat…</button></div>`;
   const pl=foodPendingList(),pn=pl.length;if(pn)html+=`<div class="nudge" style="display:block"><div><span>⏳</span> ${pn} entr${pn>1?"ies":"y"} waiting for an estimate (not in the numbers yet):</div>
     ${pl.map(([d,e])=>`<div class="fd-pend"><div><b>${esc(e.pending)}</b><small>${d===ymdLocal(new Date())?"Today":new Date(d+"T12:00").toLocaleDateString("en-US",{month:"short",day:"numeric"})} · ${(MEALS.find(x=>x[0]===e.meal)||["","Snacks"])[1]}</small></div>
       <div class="fd-pb"><button class="fs-link" onclick="foodType('${e.id}')">Edit</button><button class="fs-link" onclick="foodRunPending(true,'${e.id}')">Estimate</button><button class="fs-link" style="color:var(--red)" onclick="foodDelPend('${e.id}')">Remove</button></div></div>`).join("")}
@@ -3836,20 +3842,16 @@ function renderFood(){
   app.innerHTML=html;
 }
 function foodBurnWhy(d){const p=dayBurnParts(ymdTs(d));return p.map(x=>`${esc(x[0])} ${cal(x[1])}`).join(" · ");}
-function foodSummaryHtml(d,t,g){const eaten=fr(t.kcal),left=g.kcal-eaten,isT=d===ymdLocal(new Date()),bonus=g.kcal-g.base,def=g.even-eaten;
-  // one bar: base and workout share of the budget, then up to break-even (what the body burns that day); eaten on top
-  const top=Math.max(g.even,eaten)*1.04,P=v=>Math.min(100,v/top*100).toFixed(1);
-  const bar=`<div class="fb-bar"><i class="fb-base" style="width:${P(g.base)}%"></i>${bonus?`<i class="fb-bonus" style="left:${P(g.base)}%;width:${(P(g.kcal)-P(g.base)).toFixed(1)}%"></i>`:""}<i class="fb-rest" style="left:${P(g.kcal)}%;width:${(P(g.even)-P(g.kcal)).toFixed(1)}%"></i>
-    <i class="fb-eat${eaten>g.kcal?" over":""}" style="width:${P(eaten)}%"></i><i class="fb-even" style="left:${P(g.even)}%"></i></div>
-    <div class="fb-leg"><span><i class="lb"></i>Base ${cal(g.base)}</span>${bonus?`<span><i class="lw"></i>Workout +${cal(bonus)}</span>`:""}<span><i class="le"></i>Break-even ${cal(g.even)}</span></div>`;
+function foodSummaryHtml(d,t,g){const eaten=fr(t.kcal),left=g.kcal-eaten,isT=d===ymdLocal(new Date()),half=g.kcal-g.base,gap=g.rest-g.base,def=g.even-eaten;
+  const parts=dayBurnParts(ymdTs(d)),pw=parts.map(x=>`${cal(x[1])} ${/orkout$/.test(x[0])?"at the gym":esc(x[0].toLowerCase())}`).join(" + ");
   const nb=(name,e,tg,u,okOver)=>{const pct=Math.min(100,tg?e/tg*100:0),over=!okOver&&e>tg*1.1;return`<div class="nb"><span class="nb-n">${name}</span><span class="nb-b"><i style="width:${pct}%;${over?"background:var(--amber)":""}"></i></span><span class="nb-v"><b>${u==="s"?(Math.round(e*2)/2):fr(e)}</b> / ${tg}${u==="g"?" g":""}</span></div>`;};
-  const why=foodBurnWhy(d);
-  return`<div class="cal fd-sum"><div class="fd-k">${isT?"Calories today":"Calories"}</div>
-   <div class="fd-left${left<0?" over":""}"><b>${cal(Math.abs(left))}</b><span>${left>=0?"calories left":"calories over budget"}</span></div>
-   <div class="fd-kc">${cal(eaten)} eaten of ${cal(g.kcal)}</div>
-   ${bar}
-   <div class="fd-ex">${bonus?`<b>Why ${cal(g.kcal)}?</b> ${cal(g.base)} base + ${cal(bonus)}, half of the ${cal(g.burn)} you burned (${why}). The other half stays as extra deficit.`:`<b>Budget ${cal(g.kcal)}</b>, your rest-day base. A workout or tennis today adds half of what it burns.`}</div>
-   <div class="fd-def ${def>=0?"ok":"bad"}">${def>=0?`✓ Deficit ${isT?"so far ":""}about <b>${cal(def)}</b> calories`:`Surplus about <b>${cal(-def)}</b> calories`}<small>You burn about ${cal(g.even)} ${isT?"today":"that day"}: ${cal(g.rest)} at rest${g.burn?` + ${cal(g.burn)} exercise`:""}.${left<0&&def>0?" Over budget, but still below break-even.":""}</small></div>
+  return`<div class="cal fd-sum"><div class="fd-k">${left>=0?(isT?"Today you can still eat":"That day you had left"):(isT?"Today you're over budget by":"That day you went over by")}</div>
+   <div class="fd-left${left<0?" over":""}"><b>${cal(Math.abs(left))}</b><span>calories</span></div><div class="fd-kc">${cal(eaten)} eaten of ${cal(g.kcal)}</div>
+   <div class="fd-wf"><div class="fd-wh">How ${cal(g.kcal)} was worked out</div>
+    <div class="r"><span>Your body burns ${isT?"today":"that day"}<small>${cal(g.rest)} on any normal day${g.burn?` + ${pw}`:", no exercise logged"}</small></span><b>${cal(g.even)}</b></div>
+    <div class="r minus"><span>Minus the weight-loss gap<small>${cal(gap)} every day (≈ ${(gap*7/7700).toFixed(1)} kg a week)${g.burn?` + ${cal(g.burn-half)}, the half of the exercise you don't eat back`:""}</small></span><b>−${cal(g.even-g.kcal)}</b></div>
+    <div class="r tot"><span>You can eat</span><b>${cal(g.kcal)}</b></div></div>
+   <div class="fd-def ${def>=0?"ok":"bad"}">${def>=0?`✓ <b>You ate ${cal(def)} less than you burned.</b> That's ${isT?"today's":"that day's"} deficit, so you're losing weight${isT?" today":""}.`:`<b>You ate ${cal(-def)} more than you burned.</b> ${isT?"Today":"That day"} is a surplus.`}${isT?`<small>The deficit shrinks with every meal you log.</small>`:""}${g.burn?`<small>On a day without exercise you can eat ${cal(g.base)} (${cal(g.rest)} − ${cal(gap)}).</small>`:""}</div>
    <div class="fd-bars">${nb("Protein",t.p,g.p,"g",true)}${nb("Carbs",t.c,g.c,"g")}${nb("Fat",t.f,g.f,"g")}${nb("Fiber",t.fib,g.fib,"g",true)}${nb("Vegetables",t.veg,5,"s",true)}${nb("Fruit",t.fruit,2,"s")}</div>
    ${t.p>g.p*1.4?`<div class="fd-pn">Protein well above target is safe for a healthy body, but past about ${g.p} g it doesn't build more muscle. It's just calories you could spend elsewhere.</div>`:""}
    <div class="fd-note">Estimates can be off by 20–30%. Weighed grams make them close to exact.</div></div>`;}
