@@ -53,6 +53,10 @@
   .home-back{display:inline-flex;align-items:center;gap:1px;background:none;border:0;color:var(--teal);font-weight:700;font-size:16px;padding:6px 10px 6px 0;margin:-8px 0 4px -6px;-webkit-tap-highlight-color:transparent}
   .home-back svg{width:22px;height:22px}.home-back:active{opacity:.6}
   .nav-links{display:flex;gap:8px;margin:2px 0 12px}.nav-links button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 6px;font-weight:700;font-size:13px;color:var(--ink)}
+  .pg-row{border-top:1px solid var(--line);padding:8px 0 2px}.pg-row:first-child{border-top:0}
+  .pg-rh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}.pg-rh span{color:var(--ink-faint);font-size:12px;text-align:right}
+  .pg-ins{font-size:14px;line-height:1.45;margin-bottom:6px}.pg-sm{font-size:12px;color:var(--ink-faint);margin-top:4px}
+  .pg-bar{height:8px;border-radius:5px;background:var(--bg2);overflow:hidden;margin:8px 0 4px}.pg-bar i{display:block;height:100%;background:var(--teal)}
   .gm-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:400;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 18px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;animation:gmIn .3s ease-out}
   @keyframes gmIn{from{opacity:0;transform:translate(-50%,-10px)}}
   #gmConf{position:fixed;inset:0;z-index:399;pointer-events:none}
@@ -2053,7 +2057,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v159";
+const APP_VERSION="v160";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2775,7 +2779,59 @@ let PROG_VIEW="workouts",FP_PER="day";
 // In-screen links replace the old bottom menu: each screen points to the screens related to it.
 function navLinks(ls){return`<div class="nav-links">${ls.map(([k,ic,l])=>`<button onclick="TAB='${k}';renderHome();scrollToTop()"><span>${ic}</span>${l}</button>`).join("")}</div>`;}
 function progTog(){return navLinks([["train","🏋️","Workouts"],["food","🍽️","Food"],["coach","💬","Coach"]])+`<div class="pv-tog"><button class="${PROG_VIEW==="workouts"?"on":""}" onclick="PROG_VIEW='workouts';renderHome()">🏋️ Workouts</button><button class="${PROG_VIEW==="food"?"on":""}" onclick="PROG_VIEW='food';renderHome()">🍽️ Food</button></div>`;}
-function renderProgress(){if(PROG_VIEW==="food"){renderFoodProgress();return;}renderProgressW();app.insertAdjacentHTML("afterbegin",progTog());}
+/* ---------------- shared Progress (v160) ----------------
+   One screen for training and food: a sentence on this period, then four rows on the same
+   columns (weeks or months) so a glance down a column shows whether they move together,
+   then the workout calendar and details. Conclusions only when there is enough data. */
+let PG_PER="week";
+function pgPeriods(per){const today=ymdLocal(new Date()),out=[];const now=new Date();
+  for(let k=(per==="week"?7:5);k>=0;k--){let s,e,l;
+    if(per==="week"){s=new Date(wkStart(today)+"T12:00");s.setDate(s.getDate()-7*k);e=new Date(s);e.setDate(e.getDate()+6);l=k?s.toLocaleDateString("en-US",{month:"numeric",day:"numeric"}):"now";}
+    else{s=new Date(now.getFullYear(),now.getMonth()-k,1,12);e=new Date(now.getFullYear(),now.getMonth()-k+1,0,12);l=k?s.toLocaleDateString("en-US",{month:"short"}):"now";}
+    out.push({a:ymdLocal(s),b:ymdLocal(e),l,cur:!k});}
+  const inP=(ds,x)=>ds>=x.a&&ds<=x.b,first={};
+  out.forEach(x=>{const hs=HISTORY.filter(h=>h&&h.date&&inP(ymdLocal(new Date(h.date)),x));x.n=hs.length;
+    // strength: best estimated 1-rep max of each exercise, against its first value in this window, averaged
+    const r={};hs.forEach(h=>{(h.exOrder||Object.keys(h.ex||{})).forEach(n=>{const lg=sessionLog(h,n);if(!lg||lg.skipped)return;let best=0;lg.sets.forEach(st=>{const w=parseFloat(st.weight)||0,rp=parseInt(st.reps)||0;if(w&&rp&&rp<=15)best=Math.max(best,w*(1+rp/30));});if(best)r[n]=Math.max(r[n]||0,best);});});
+    const vs=[];for(const n in r){if(first[n]==null)first[n]=r[n];vs.push(r[n]/first[n]);}x.str=vs.length?Math.round((vs.reduce((a,b)=>a+b,0)/vs.length-1)*100):null;
+    const rows=[];for(let q=new Date(x.a+"T12:00");ymdLocal(q)<=x.b;q.setDate(q.getDate()+1)){const d=ymdLocal(q);if(d>=today)break;const fr0=foodDayRow(d);if(fr0)rows.push(fr0);}
+    x.fn=rows.length;x.fe=rows.length?fr(rows.reduce((a,r0)=>a+r0.e,0)/rows.length):null;x.fg=rows.length?fr(rows.reduce((a,r0)=>a+r0.g,0)/rows.length):null;x.def=rows.reduce((a,r0)=>a+r0.def,0);
+    const ws=WEIGHTS.filter(v=>inP(v.d,x));x.w=ws.length?ws.reduce((a,v)=>a+v.w,0)/ws.length:null;});
+  return out;}
+function pgInsights(ps,per){const out=[];const fw=ps.filter(x=>x.fn>=(per==="week"?4:12)),ww=ps.filter(x=>x.w!=null);
+  // weight change between consecutive periods that both have weigh-ins
+  const ch=[];for(let k=1;k<ps.length;k++)if(ps[k].w!=null&&ps[k-1].w!=null)ch.push({p:ps[k],dw:ps[k].w-ps[k-1].w});
+  const need=per==="week"?3:2;
+  if(fw.length<need||ch.length<need-1)return{ok:false,fw:fw.length,ww:ww.length,need};
+  const avg=a=>a.reduce((s,v)=>s+v,0)/a.length,f2=v=>(v>0?"+":"−")+Math.abs(v).toFixed(2)+" kg";
+  const mx=per==="week"?CADENCE_TARGET:Math.round(30.4/7*CADENCE_TARGET),hi=ch.filter(c=>c.p.n>=mx*.75),lo=ch.filter(c=>c.p.n<mx*.75);
+  if(hi.length&&lo.length)out.push(`${per==="week"?"Weeks":"Months"} with ${Math.ceil(mx*.75)}+ workouts: weight ${f2(avg(hi.map(c=>c.dw)))}; with fewer: ${f2(avg(lo.map(c=>c.dw)))}.`);
+  const fd=ch.filter(c=>c.p.fn);if(fd.length>=2){const s=fd.slice().sort((a,b)=>b.p.def/b.p.fn-a.p.def/a.p.fn),h=Math.ceil(s.length/2),A=s.slice(0,h),B=s.slice(h);
+    if(B.length)out.push(`Your bigger-deficit ${per}s (about ${cal(avg(A.map(c=>c.p.def/c.p.fn)))} a day under): weight ${f2(avg(A.map(c=>c.dw)))}. The rest: ${f2(avg(B.map(c=>c.dw)))}.`);}
+  const sf=ps.filter(x=>x.fn&&x.str!=null);if(sf.length>=2){const d=sf[sf.length-1].str-sf[0].str;out.push(d>=-1?`Strength held up (${d>=0?"+":""}${d}%) while you ate under budget.`:`Strength dipped ${Math.abs(d)}% while you ate under budget. Check protein and sleep.`);}
+  return{ok:!!out.length,lines:out,fw:fw.length,ww:ww.length,need};}
+function renderProgress(){titleEl.textContent="Progress";subEl.textContent="Training and food side by side.";
+  const per=PG_PER,ps=pgPeriods(per),c=ps[ps.length-1],pv=ps[ps.length-2],u=per==="week"?"week":"month",goal=per==="week"?CADENCE_TARGET:Math.round(30.4/7*CADENCE_TARGET);
+  const N=ps.length,CW=(320-36)/N,X=k=>36+k*CW+CW/2;
+  const bars=(vals,max,gl,col,fmt)=>`<svg viewBox="0 0 320 56" style="width:100%;display:block">${gl?`<line x1="30" x2="320" y1="${50-gl/max*40}" y2="${50-gl/max*40}" stroke="var(--ink-faint)" stroke-dasharray="3 3"/>`:""}${vals.map((v,k)=>v==null?`<text x="${X(k)}" y="46" font-size="10" text-anchor="middle" fill="var(--ink-faint)">–</text>`:`<rect x="${X(k)-11}" y="${50-v/max*40}" width="22" height="${Math.max(2,v/max*40)}" rx="3" fill="${col(v,k)}" opacity="${ps[k].cur?.55:1}"/><text x="${X(k)}" y="${46-v/max*40}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--ink-dim)">${fmt(v)}</text>`).join("")}</svg>`;
+  const line=(vals,fmt,col)=>{const vs=vals.filter(v=>v!=null);if(!vs.length)return`<div style="height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:12px">no data yet</div>`;let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<(col?1:4)){const m=(hi+lo)/2,h=col?.5:2;lo=m-h;hi=m+h;}const Y=v=>50-(v-lo)/(hi-lo)*32;const pts=vals.map((v,k)=>v==null?null:[X(k),Y(v)]).filter(Boolean);const cl=col||"var(--violet)";
+    return`<svg viewBox="0 0 320 56" style="width:100%;display:block">${pts.length>1?`<polyline points="${pts.map(a=>a.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${cl}" stroke-width="2.5" stroke-linejoin="round"/>`:""}${vals.map((v,k)=>v==null?"":`<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="var(--card)" stroke="${cl}" stroke-width="2"/><text x="${X(k)}" y="${Y(v)-7}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--ink-dim)">${fmt(v)}</text>`).join("")}</svg>`;};
+  const rh=(a,b)=>`<div class="pg-rh"><b>${a}</b><span>${b}</span></div>`;
+  const story=`<b>${c.n} workout${c.n===1?"":"s"}</b> of ${goal}${pv?` (last ${u} ${pv.n})`:""}. `+(c.fn?`You ate <b>${cal(c.fe)} a day</b> against a ${cal(c.fg)} budget, <b>${cal(Math.abs(c.def))} ${c.def>=0?"under":"over"}</b> what you burned (≈ ${(Math.abs(c.def)/7700).toFixed(2)} kg).`:`No full day of food logged yet this ${u}.`)+" "+(c.w!=null?`Weight <b>${c.w.toFixed(1)} kg</b>${pv&&pv.w!=null?` (${c.w<=pv.w?"−":"+"}${Math.abs(c.w-pv.w).toFixed(1)})`:""}.`:`No weigh-in this ${u}.`);
+  const I=pgInsights(ps,per);
+  const ins=I.ok?I.lines.map(l=>`<div class="pg-ins">• ${l}</div>`).join("")+`<div class="pg-sm">From your own log. It shows what went together, not proof of cause.</div>`
+    :`<div class="pg-ins" style="color:var(--ink-dim)">Not enough data yet to say. This needs about <b>${I.need} ${u}s</b> with food logged and weigh-ins; you have ${I.fw} ${u}${I.fw===1?"":"s"} of food and ${WEIGHTS.length} weigh-in${WEIGHTS.length===1?"":"s"}.</div><div class="pg-bar"><i style="width:${Math.min(100,Math.min(I.fw/I.need,(I.ww)/I.need)*100)}%"></i></div><div class="pg-sm">Then this says things like "weeks with 3+ workouts: weight −0.4 kg; with fewer: −0.1 kg".</div>`;
+  let h=navLinks([["train","🏋️","Workouts"],["food","🍽️","Food"],["coach","💬","Coach"]])+`<div class="pv-tog">${[["week","Weeks"],["month","Months"]].map(([k,n])=>`<button class="${per===k?"on":""}" onclick="PG_PER='${k}';renderHome()">${n}</button>`).join("")}</div>
+   <div class="section-h" style="margin-top:4px">This ${u} so far</div><div class="cal" style="padding:14px 16px;font-size:16px;line-height:1.45">${story}</div>
+   <div class="section-h">Last ${N} ${u}s, side by side</div><div class="cal" style="padding:10px 14px 6px">
+    <div class="pg-row">${rh("Workouts",`goal ${goal} a ${u}`)}${bars(ps.map(x=>x.n),Math.max(goal+1,...ps.map(x=>x.n)),goal,v=>v>=goal?"var(--green)":"var(--amber)",v=>v)}</div>
+    <div class="pg-row">${rh("Strength","all lifts, vs the first "+u+" here")}${line(ps.map(x=>x.str),v=>(v>0?"+":"")+v+"%")}</div>
+    <div class="pg-row">${rh("Calories a day","green: on budget · orange: over")}${bars(ps.map(x=>x.fe),Math.max(2000,...ps.map(x=>x.fe||0))*1.1,0,(v,k)=>v>ps[k].fg*1.05?"var(--amber)":"var(--teal)",v=>(v/1000).toFixed(1)+"k")}</div>
+    <div class="pg-row">${rh("Weight",u+"ly average")}${line(ps.map(x=>x.w),v=>v.toFixed(1),"var(--teal)")}</div>
+    <svg viewBox="0 0 320 14" style="width:100%;display:block">${ps.map((x,k)=>`<text x="${X(k)}" y="11" font-size="9" text-anchor="middle" fill="var(--ink-faint)">${x.l}</text>`).join("")}</svg></div>
+   <div class="section-h">Do they move together?</div><div class="cal" style="padding:14px 16px">${ins}</div>`;
+  renderProgressW();titleEl.textContent="Progress";subEl.textContent="Training and food side by side.";
+  app.innerHTML=h+`<div class="section-h">Workout details</div>`+app.innerHTML+weightCardHtml();}
 function renderProgressW(){
   titleEl.textContent="Progress";subEl.textContent="Your month, your week, every session.";
   if(!CAL_YM){const n=new Date();CAL_YM=[n.getFullYear(),n.getMonth()];}
@@ -3775,7 +3831,7 @@ function renderFood(){
   if(!list.length)html+=`<div class="cal" style="margin-top:14px;color:var(--ink-faint);font-size:14px">Nothing logged ${d===today?"yet today":"on this day"}. Snap a photo, type it, or pick from the list.</div>`;
   html+=`<div class="section-h">Peckish?</div><div class="cal"><div style="font-size:14px;color:var(--ink-dim)">${left>0?`About <b>${cal(left)}</b> calories and <b>${Math.max(0,fr(g.p-t.p))} g</b> protein left today.`:"You're at today's target. Ideas stay light and high-protein."}</div>
    <button class="fs-b" style="margin-top:10px;width:100%" onclick="foodIdeas()">Meal ideas for what's left</button><div id="fdIdeas">${FOOD_IDEAS&&FOOD_IDEAS.d===d?ideasHtml(FOOD_IDEAS.meals):""}</div></div>`;
-  html+=`<button class="fd-prog" onclick="PROG_VIEW='food';goTab('progress')"><span>📈</span><span><b>Progress</b><small>Food and workouts over time</small></span><span>›</span></button>`;
+  html+=`<button class="fd-prog" onclick="TAB='progress';renderHome();scrollToTop()"><span>📈</span><span><b>Progress</b><small>Food and workouts over time</small></span><span>›</span></button>`;
   html+=weightCardHtml();
   app.innerHTML=html;
 }
