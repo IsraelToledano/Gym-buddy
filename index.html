@@ -52,7 +52,10 @@
   .profile-btn svg{width:19px;height:19px}
   .home-back{display:inline-flex;align-items:center;gap:1px;background:none;border:0;color:var(--teal);font-weight:700;font-size:16px;padding:6px 10px 6px 0;margin:-8px 0 4px -6px;-webkit-tap-highlight-color:transparent}
   .home-back svg{width:22px;height:22px}.home-back:active{opacity:.6}
-  body.in-session .home-back{display:none}
+  .nav-links{display:flex;gap:8px;margin:2px 0 12px}.nav-links button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 6px;font-weight:700;font-size:13px;color:var(--ink)}
+  .gm-toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:400;background:var(--ink);color:var(--bg);border-radius:99px;padding:10px 18px;font-weight:800;font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis;animation:gmIn .3s ease-out}
+  @keyframes gmIn{from{opacity:0;transform:translate(-50%,-10px)}}
+  #gmConf{position:fixed;inset:0;z-index:399;pointer-events:none}
   #launcher{position:fixed;inset:0;z-index:300;background:linear-gradient(180deg,var(--bg),var(--bg2));display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 40px) 20px calc(env(safe-area-inset-bottom) + 22px);overflow:auto}
   #launcher .lk{font-family:'Barlow Condensed',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);font-weight:600;font-size:15px}
   #launcher h1{font-family:'Barlow Condensed',sans-serif;font-size:44px;line-height:1;text-transform:uppercase;font-weight:700;margin-top:2px}
@@ -2050,7 +2053,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v158";
+const APP_VERSION="v159";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2605,8 +2608,8 @@ function renderHome(summary){
   renderTabbar();
   if(TAB==="progress"){renderProgress();return;}
   if(TAB==="food"){renderFood();return;}
-  if(TAB==="coach"){renderCoach();return;}
-  renderTrain(summary);
+  if(TAB==="coach"){renderCoach();app.insertAdjacentHTML("afterbegin",navLinks([["progress","📈","Progress"],["train","🏋️","Workouts"]]));return;}
+  renderTrain(summary);app.insertAdjacentHTML("afterbegin",navLinks([["progress","📈","Progress"],["coach","💬","Coach"]]));
 }
 function renderTrain(summary){
   titleEl.textContent="Train";
@@ -2702,7 +2705,7 @@ function renderTabbar(){
   let tb=document.getElementById("tabbar");
   if(!tb){tb=document.createElement("nav");tb.id="tabbar";tb.className="tabbar";document.body.appendChild(tb);}
   tb.innerHTML=[["train","Train"],["food","Food"],["progress","Progress"],["coach","Coach"]].map(([k,l])=>`<button class="${k===TAB?"on":""}" onclick="goTab('${k}')">${TAB_IC[k]}<span>${l}</span></button>`).join("");
-  document.body.classList.add("tabs");
+  document.body.classList.remove("tabs"); // no bottom menu: the start screen is the menu (v159)
 }
 function goTab(t){if(t===TAB&&!document.querySelector("#overlayMount .overlay")){scrollToTop();return;}TAB=t;renderHome();scrollToTop();}
 function scrollToTop(){const sc=document.getElementById("scroller");if(sc)sc.scrollTop=0;}
@@ -2729,7 +2732,7 @@ function exGoal(name,day,nSets){
   while(reps.length<n)reps.push(reps[reps.length-1]);reps.length=n;
   const hi=rg[1];const g=reps.map(r=>Math.min(r,hi));let add=0;
   for(let i=0;i<g.length&&add<2;i++){if(g[i]<hi){g[i]++;add++;i++;}}
-  return{kind:add?"reps":"hold",add,txt:`${W?fmtKg(W)+" × ":""}${g.join("·")}${W?"":" reps"}`};
+  return{kind:add?"reps":"hold",add,w:W,g,txt:`${W?fmtKg(W)+" × ":""}${g.join("·")}${W?"":" reps"}`};
 }
 function trainGoalsHtml(day){
   const p=PLAN[day];if(!p)return"";
@@ -2769,7 +2772,9 @@ async function calDay(y,m,d){
   if(k!=null&&k>=0&&list[k])openHistorySession(list[k].idx);
 }
 let PROG_VIEW="workouts",FP_PER="day";
-function progTog(){return`<div class="pv-tog"><button class="${PROG_VIEW==="workouts"?"on":""}" onclick="PROG_VIEW='workouts';renderHome()">🏋️ Workouts</button><button class="${PROG_VIEW==="food"?"on":""}" onclick="PROG_VIEW='food';renderHome()">🍽️ Food</button></div>`;}
+// In-screen links replace the old bottom menu: each screen points to the screens related to it.
+function navLinks(ls){return`<div class="nav-links">${ls.map(([k,ic,l])=>`<button onclick="TAB='${k}';renderHome();scrollToTop()"><span>${ic}</span>${l}</button>`).join("")}</div>`;}
+function progTog(){return navLinks([["train","🏋️","Workouts"],["food","🍽️","Food"],["coach","💬","Coach"]])+`<div class="pv-tog"><button class="${PROG_VIEW==="workouts"?"on":""}" onclick="PROG_VIEW='workouts';renderHome()">🏋️ Workouts</button><button class="${PROG_VIEW==="food"?"on":""}" onclick="PROG_VIEW='food';renderHome()">🍽️ Food</button></div>`;}
 function renderProgress(){if(PROG_VIEW==="food"){renderFoodProgress();return;}renderProgressW();app.insertAdjacentHTML("afterbegin",progTog());}
 function renderProgressW(){
   titleEl.textContent="Progress";subEl.textContent="Your month, your week, every session.";
@@ -3770,7 +3775,7 @@ function renderFood(){
   if(!list.length)html+=`<div class="cal" style="margin-top:14px;color:var(--ink-faint);font-size:14px">Nothing logged ${d===today?"yet today":"on this day"}. Snap a photo, type it, or pick from the list.</div>`;
   html+=`<div class="section-h">Peckish?</div><div class="cal"><div style="font-size:14px;color:var(--ink-dim)">${left>0?`About <b>${cal(left)}</b> calories and <b>${Math.max(0,fr(g.p-t.p))} g</b> protein left today.`:"You're at today's target. Ideas stay light and high-protein."}</div>
    <button class="fs-b" style="margin-top:10px;width:100%" onclick="foodIdeas()">Meal ideas for what's left</button><div id="fdIdeas">${FOOD_IDEAS&&FOOD_IDEAS.d===d?ideasHtml(FOOD_IDEAS.meals):""}</div></div>`;
-  html+=`<button class="fd-prog" onclick="PROG_VIEW='food';goTab('progress')"><span>📈</span><span><b>Food progress</b><small>Calories and deficit by day, week and month</small></span><span>›</span></button>`;
+  html+=`<button class="fd-prog" onclick="PROG_VIEW='food';goTab('progress')"><span>📈</span><span><b>Progress</b><small>Food and workouts over time</small></span><span>›</span></button>`;
   html+=weightCardHtml();
   app.innerHTML=html;
 }
@@ -4033,8 +4038,8 @@ function closeLauncher(){const l=document.getElementById("launcher");if(l)l.remo
 function openLauncher(){
   closeLauncher();
   const R=150,P=a=>[R*Math.cos(a*Math.PI/180),R*Math.sin(a*Math.PI/180)];
-  // Regular octagon cut into four equal quadrants.
-  const V=k=>P(-112.5+45*k),a=R*Math.cos(Math.PI/8),C=[0,0],Tm=[0,-a],Rm=[a,0],Bm=[0,a],Lm=[-a,0];
+  // Regular hexagon cut into three equal rhombi: Workout, Food, Progress.
+  const V=k=>P(-90+60*k),C=[0,0];
   const inset=(pts,d)=>{const n=pts.length;const cx=pts.reduce((a,p)=>a+p[0],0)/n,cy=pts.reduce((a,p)=>a+p[1],0)/n;
     const ln=pts.map((p,i)=>{const q=pts[(i+1)%n];let nx=q[1]-p[1],ny=p[0]-q[0];const l=Math.hypot(nx,ny);nx/=l;ny/=l;
       if((cx-(p[0]+q[0])/2)*nx+(cy-(p[1]+q[1])/2)*ny<0){nx=-nx;ny=-ny;}const o=(i===0||i===n-1)?d:0;return[[p[0]+nx*o,p[1]+ny*o],[q[0]+nx*o,q[1]+ny*o]];});
@@ -4052,21 +4057,23 @@ function openLauncher(){
     <text y="27" text-anchor="middle" fill="rgba(255,255,255,.88)" font-family="Manrope" font-weight="600" font-size="11.5">${sub}</text>
 </g></g>`;
   const k=dayBurn(Date.now());const d=new Date();
+  const cen=pts=>[pts.reduce((a,p)=>a+p[0],0)/pts.length,pts.reduce((a,p)=>a+p[1],0)/pts.length];
+  const SW=[C,V(4),V(5),V(0)],SF=[C,V(0),V(1),V(2)],SP=[C,V(2),V(3),V(4)],cw=cen(SW),cf=cen(SF),cp=cen(SP);
+  let wsub=`Up next ${esc(nd)}`;if(CUR){let dn=0,tot=0;CUR.order.forEach(n=>{const l=CUR.ex[n];if(!l||l.skipped)return;tot+=l.sets.length;dn+=l.sets.filter(s=>setComplete(NAME_INDEX[n],s)).length;});wsub=`Back to ${esc(isOneOff(CUR.day)?"one-off":CUR.day)} · ${dn}/${tot} sets`;}
   const el=document.createElement("div");el.id="launcher";
   el.innerHTML=`<div><div class="lk">${d.toLocaleDateString("en-US",{weekday:"long"})} · ${d.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</div><h1>What's the plan?</h1><div class="ls">${k?`~${k.toLocaleString()} calories burned today`:"Nothing burned yet today"}</div></div>
    <svg class="hex" viewBox="-166 -166 332 332">
-    ${seg("w",[C,Lm,V(7),V(0),Tm],"var(--amber)","#FFB061",-64,-60,IC.w,"WORKOUT",`Up next ${esc(nd)}`,false,"w")}
-    ${seg("f",[C,Tm,V(1),V(2),Rm],"var(--teal)","#7FD3C4",64,-60,IC.f,"LOG FOOD","Snap, type or pick",false,"f")}
-    ${seg("p",[C,Bm,V(5),V(6),Lm],"var(--violet)","#C7B9F5",-64,62,IC.p,"PECKISH","Ideas for now",false,"p")}
-    ${seg("g",[C,Rm,V(3),V(4),Bm],"#2F6FCF","#8DB8F0",64,62,IC.g,"PROGRESS","Workouts & food",false,"g")}
+    ${seg("w",SW,"var(--amber)","#FFB061",cw[0],cw[1]+6,IC.w,"WORKOUT",wsub,false,"w")}
+    ${seg("f",SF,"var(--teal)","#7FD3C4",cf[0],cf[1]+6,IC.p,"FOOD","Log, what-if, ideas",false,"f")}
+    ${seg("g",SP,"#2F6FCF","#8DB8F0",cp[0],cp[1]+6,IC.g,"PROGRESS","Workouts, food, coach",false,"g")}
    </svg>
    <div class="lfoot"><a href="#" data-act="wi">Weigh in</a><a href="#" data-act="t">Today's calories</a></div>`;
   const go=act=>{
-    if(act==="w"){closeLauncher();return;}
-    if(act==="g"){closeLauncher();goTab("progress");return;}
-    if(act==="wi"){closeLauncher();FOOD_DAY=ymdLocal(new Date());goTab("food");setTimeout(()=>{const i=document.getElementById("wIn");if(i){i.scrollIntoView({block:"center"});i.focus();}},150);return;}
-    closeLauncher();FOOD_DAY=ymdLocal(new Date());goTab("food");
-    if(act==="f")foodSheet(`<h3>Log food</h3><button class="fs-b" style="width:100%" onclick="foodSheetClose();foodPhoto()">📷 Take or pick a photo</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodType()">🎙️ Write or say it</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodSearch()">🔎 From the list</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodWhatIf()">🤔 What if I eat…?</button>`);
+    if(act==="w"){closeLauncher();if(CUR){if(!document.body.classList.contains("in-session"))openSession();return;}TAB="train";renderHome();scrollToTop();return;}
+    if(act==="g"){closeLauncher();TAB="progress";renderHome();scrollToTop();return;}
+    if(act==="wi"){closeLauncher();FOOD_DAY=ymdLocal(new Date());TAB="food";renderHome();setTimeout(()=>{const i=document.getElementById("wIn");if(i){i.scrollIntoView({block:"center"});i.focus();}},150);return;}
+    closeLauncher();FOOD_DAY=ymdLocal(new Date());TAB="food";renderHome();scrollToTop();
+    if(act==="f"&&false)foodSheet(`<h3>Log food</h3><button class="fs-b" style="width:100%" onclick="foodSheetClose();foodPhoto()">📷 Take or pick a photo</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodType()">🎙️ Write or say it</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodSearch()">🔎 From the list</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="foodWhatIf()">🤔 What if I eat…?</button>`);
     if(act==="p"){foodIdeas();setTimeout(()=>{const i=document.getElementById("fdIdeas");if(i)i.scrollIntoView({block:"center"});},100);}
   };
   el.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;e.preventDefault();go(t.dataset.act);});
@@ -4563,6 +4570,22 @@ function toggleCues(b){const ul=b.closest(".btnrow").nextElementSibling;ul.class
    closes the keyboard. Hopping between weight and reps of the same set
    doesn't count as leaving. */
 let pendingSet=null;
+/* The goal shown on the card: reps goal = every set at least the goal reps at the goal weight;
+   "Try N kg" = every set at N kg or more with at least the bottom of the rep range. */
+function goalMet(name,sets){try{const ex=NAME_INDEX[name];if(!ex||ex.assist||ex.time||(CUR&&isOneOff(CUR.day)&&easeIn(name)))return false;
+  const g=exGoal(name,CUR.day,sets.length);if(!g)return false;const rg=repRange(ex)||[1,99];
+  const st=sets.map(s=>({w:parseFloat(s.weight)||0,r:parseInt(s.reps)||0}));if(st.some(s=>!s.r))return false;
+  if(g.kind==="reps"||g.kind==="hold")return st.every((s,k)=>s.w>=g.w&&s.r>=g.g[Math.min(k,g.g.length-1)]);
+  if(g.kind==="up"||g.kind==="down"){const m=/([\d.]+)\s*kg/.exec(g.txt);if(!m)return false;const w=parseFloat(m[1]);return st.every(s=>s.w>=w&&s.r>=rg[0]);}
+  return false;}catch(e){return false;}}
+function celebrate(msg){const old=document.querySelector(".gm-toast");if(old)old.remove();const tt=document.createElement("div");tt.className="gm-toast";tt.textContent=msg;document.body.appendChild(tt);setTimeout(()=>tt.remove(),2600);
+  try{navigator.vibrate&&navigator.vibrate([30,40,30]);}catch(e){}
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=document.createElement("canvas");cv.id="gmConf";const W=innerWidth,H=innerHeight,dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=H*dpr;document.body.appendChild(cv);
+  const c=cv.getContext("2d");c.scale(dpr,dpr);const col=["#F2872E","#2A8C7A","#7FD3C4","#FFB061","#8B7CF0","#2F6FCF","#E9C46A"];
+  const ps=[];for(let k=0;k<110;k++){const a=-Math.PI/2+(Math.random()-.5)*1.6,v=7+Math.random()*8;ps.push({x:W*(.25+Math.random()*.5),y:H*.35,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:col[k%col.length]});}
+  const t0=performance.now();const step=now=>{const e=now-t0;c.clearRect(0,0,W,H);ps.forEach(p=>{p.vy+=.28;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;c.save();c.globalAlpha=Math.max(0,1-e/2200);c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore();});
+    if(e<2200)requestAnimationFrame(step);else cv.remove();};requestAnimationFrame(step);}
 function commitSet(i,j){
   if(!pendingSet||pendingSet.i!==i||pendingSet.j!==j)return;
   pendingSet=null;
@@ -4575,7 +4598,7 @@ function commitSet(i,j){
   scheduleVolBarsRefresh(i,name);
   startTimer(rs(ex.rest),ex,i,j);
   const doneCount=sets.filter(x=>setComplete(ex,x)).length;
-  if(!CUR.ex[name].skipped&&doneCount===sets.length)collapseAndAdvance(i,"done");
+  if(!CUR.ex[name].skipped&&doneCount===sets.length){if(!CUR.ex[name].goalHit&&goalMet(name,sets)){CUR.ex[name].goalHit=1;scheduleSave();celebrate("🎯 Goal hit: "+name);}collapseAndAdvance(i,"done");}
   // Mid-exercise nothing moves: no re-ordering, no scrolling. The list catches
   // up with your progress when you leave this card (open another / collapse).
 }
