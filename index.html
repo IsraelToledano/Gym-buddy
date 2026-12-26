@@ -2064,7 +2064,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v163";
+const APP_VERSION="v164";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2724,26 +2724,46 @@ function scrollToTop(){const sc=document.getElementById("scroller");if(sc)sc.scr
 /* ---------------- Train: today's goals ----------------
    Double progression: beat last time by a rep or two at the same weight until
    every set reaches the top of the range — then the progression nudge takes
-   over with a heavier (or lighter) weight. */
+   over with a heavier (or lighter) weight.
+   How much is asked depends on the days since you last did the exercise (v164):
+     0–1 days  match last time, no heavier weight — sets near failure still cost
+               strength at 24 h;
+     2 days    one rep instead of two;
+     3–9 days  the full goal. A week off isn't lowered: strength holds, and
+               Israel's own sessions after 7–9 days beat last time as often as
+               after 5–6;
+     10–20     one rep: common in his rotation, so it has to keep moving, but
+               his sessions after gaps this long mostly only equal last time;
+     21+ days  match last time first, then build again.
+   A "go lighter" nudge always stands. One-offs keep their own ease-in at 10+. */
+const GAP_FULL=3,GAP_LONG=10,GAP_BREAK=21;
+function gapInfo(name){
+  const l=lastWorkInfo(name);if(!l)return null;
+  const day=t=>new Date(t).setHours(0,0,0,0);
+  const days=Math.max(0,Math.round((day((CUR&&CUR.start)||Date.now())-day(l.date))/864e5));
+  return{days,add:days<2||days>=GAP_BREAK?0:days<GAP_FULL||days>=GAP_LONG?1:2,txt:days===0?"done today":days===1?"done yesterday":days>=GAP_LONG?`${days} days off`:`${days} days' rest`};
+}
+// The progression nudge for today: "heavier / harder" waits when the gap says match last time.
+function todayHint(name){const h=progressionHint(name);if(!h||h.kind==="down")return h;const gp=gapInfo(name);return gp&&!gp.add?null:h;}
 function planDef(day,n){const p=PLAN[day];return(p&&p.ex.find(e=>e.n===n))||null;}
 function planOptional(day,n){const p=PLAN[day];if(!p)return true;const i=p.ex.findIndex(e=>e.n===n);if(i<0)return true;const ex=NAME_INDEX[n];if(ex&&ex.main)return false;return i>=optFrom(day);}
-function lastWorkSets(name){
+function lastWorkInfo(name){
   for(let k=HISTORY.length-1;k>=0;k--){const l=sessionLog(HISTORY[k],name);if(!l||l.skipped)continue;
     const st=l.sets.filter(x=>x.reps!==""&&x.reps!=null).map(x=>({w:parseFloat(x.weight)||0,r:parseInt(x.reps)||0})).filter(x=>x.r>0&&x.r<=maxReps(NAME_INDEX[name]));
-    if(st.length)return st;}
+    if(st.length)return{st,date:HISTORY[k].date};}
   return null;
 }
 function exGoal(name,day,nSets){
   const def=planDef(day,name)||NAME_INDEX[name];if(!def)return null;const rg=repRange(def);if(!rg)return null;
-  const h=progressionHint(name);
+  const h=todayHint(name);
   if(h)return{kind:h.kind,txt:h.kind==="harder"?"Harder variation":`${h.text.replace(/^Try /,"")} × ${rg[0]}+`};
-  const last=lastWorkSets(name);if(!last)return null;
+  const li=lastWorkInfo(name);if(!li)return null;const last=li.st,gp=gapInfo(name);
   const W=modeWeight(last);const n=nSets||def.sets||last.length;
   const reps=last.filter(x=>x.w===W).map(x=>x.r);if(!reps.length)return null;
   while(reps.length<n)reps.push(reps[reps.length-1]);reps.length=n;
   const hi=rg[1];const g=reps.map(r=>Math.min(r,hi));let add=0;
-  for(let i=0;i<g.length&&add<2;i++){if(g[i]<hi){g[i]++;add++;i++;}}
-  return{kind:add?"reps":"hold",add,w:W,g,txt:`${W?fmtKg(W)+" × ":""}${g.join("·")}${W?"":" reps"}`};
+  for(let i=0;i<g.length&&add<gp.add;i++){if(g[i]<hi){g[i]++;add++;i++;}}
+  return{kind:add?"reps":gp.add?"hold":"match",add,gap:gp,heavier:!gp.add&&!!progressionHint(name),w:W,g,txt:`${W?fmtKg(W)+" × ":""}${g.join("·")}${W?"":" reps"}`};
 }
 function trainGoalsHtml(day){
   const p=PLAN[day];if(!p)return"";
@@ -2754,14 +2774,15 @@ function trainGoalsHtml(day){
   const pick=[...withGoal.filter(x=>x.g.kind==="up"||x.g.kind==="down"||x.g.kind==="harder"),...withGoal].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
   const rows=withGoal.filter(x=>pick.includes(x)).map(({n,g})=>{
     const cls=g.kind==="up"||g.kind==="harder"?"up":g.kind==="down"?"dn":"";
-    const ar=g.kind==="up"||g.kind==="harder"?"↑ ":g.kind==="down"?"↓ ":"";
+    const ar=g.kind==="up"||g.kind==="harder"?"↑ ":g.kind==="down"?"↓ ":g.kind==="match"?"match ":"";
     return`<div class="gp"><span class="gn">${esc(n)}</span><span class="g ${cls}">${ar}${esc(g.txt)}</span></div>`;}).join("");
   return`<div class="plan"><div class="ph">Today's goals</div>${rows}</div>`;
 }
 function goalBadgeHtml(name,day,nSets){
   if(isOneOff(day)){const ez=easeIn(name);if(ez)return`<span class="goal-badge">🎯 Ease in ${esc(easeTxt(ez))} <em>${ez.days} days off · 2–3 in the tank</em></span>`;}
   const g=exGoal(name,day,nSets);if(!g||g.kind==="up"||g.kind==="down"||g.kind==="harder")return""; // the progression nudge says it
-  return`<span class="goal-badge">🎯 Goal ${esc(g.txt)} <em>${g.kind==="hold"?"hold — all at the top":"+"+g.add+" rep"+(g.add>1?"s":"")}</em></span>`;
+  if(g.kind==="match")return`<span class="goal-badge">🎯 Match ${esc(g.txt)} <em>${g.gap.txt}${g.heavier?" · heavier next":""}</em></span>`;
+  return`<span class="goal-badge">🎯 Goal ${esc(g.txt)} <em>${g.kind==="hold"?"hold — all at the top":"+"+g.add+" rep"+(g.add>1?"s":"")+(g.gap.add===1?` · ${g.gap.txt}`:"")}</em></span>`;
 }
 
 /* ---------------- Progress tab ---------------- */
@@ -4568,7 +4589,7 @@ function progressionHint(name){
   }
   return null;
 }
-function progHintHtml(name){const h=progressionHint(name);if(!h)return"";
+function progHintHtml(name){const h=todayHint(name);if(!h)return"";
   return `<div class="prog-hint ${h.kind}"><span class="ph-chip">${h.kind==="down"?"↓":"↑"} ${esc(h.text)}</span><span class="ph-why">${esc(h.why)}</span></div>`;}
 function lastLogInfo(name){
   const def=NAME_INDEX[name];const bwEx=def&&(def.abs||def.bw||def.assist||def.reps==="to failure");
@@ -4634,7 +4655,7 @@ let pendingSet=null;
 function goalMet(name,sets){try{const ex=NAME_INDEX[name];if(!ex||ex.assist||ex.time||(CUR&&isOneOff(CUR.day)&&easeIn(name)))return false;
   const g=exGoal(name,CUR.day,sets.length);if(!g)return false;const rg=repRange(ex)||[1,99];
   const st=sets.map(s=>({w:parseFloat(s.weight)||0,r:parseInt(s.reps)||0}));if(st.some(s=>!s.r))return false;
-  if(g.kind==="reps"||g.kind==="hold")return st.every((s,k)=>s.w>=g.w&&s.r>=g.g[Math.min(k,g.g.length-1)]);
+  if(g.kind==="reps"||g.kind==="hold"||g.kind==="match")return st.every((s,k)=>s.w>=g.w&&s.r>=g.g[Math.min(k,g.g.length-1)]);
   if(g.kind==="up"||g.kind==="down"){const m=/([\d.]+)\s*kg/.exec(g.txt);if(!m)return false;const w=parseFloat(m[1]);return st.every(s=>s.w>=w&&s.r>=rg[0]);}
   return false;}catch(e){return false;}}
 function celebrate(msg){const old=document.querySelector(".gm-toast");if(old)old.remove();const tt=document.createElement("div");tt.className="gm-toast";tt.textContent=msg;document.body.appendChild(tt);setTimeout(()=>tt.remove(),2600);
