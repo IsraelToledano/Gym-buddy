@@ -1525,9 +1525,9 @@ const ONEOFFS=[
   ["Lat pulldown",3],["Goblet squat",3],["Incline barbell press",3],["Seated cable row (machine)",3],
   ["Dumbbell Romanian deadlift",2],["Lateral raises",2],["Triceps V-cable pushdown",2],["Concentration curl",2],["Captain knee raise",2]]},
   // Sore-wrist day: nothing gripped or pressed — pads on the arms/legs only.
-  // Rope pushdown is the one gripped move: neutral grip keeps the wrist straight, so it loads it least of the triceps options; keep it light.
+  // V-cable pushdown is the one gripped move — Israel tried it on the sore wrist (Dec 26) and it felt fine; keep it light.
   {id:"wf",name:"Wrist-free",ex:[
-  ["Pec deck / butterfly",3],["Rear delt reverse fly",3],["Triceps rope extension",2],["Leg extension",3],["Leg curl",3],["Captain knee raise",3],["Back extension",2]]}];
+  ["Pec deck / butterfly",3],["Rear delt reverse fly",3],["Triceps V-cable pushdown",2],["Leg extension",3],["Leg curl",3],["Captain knee raise",3],["Back extension",2]]}];
 let ONEOFF=ONEOFFS[0];
 function setOneOff(id){ONEOFF=ONEOFFS.find(o=>o.id===id)||ONEOFFS[0];}
 const isOneOff=d=>d===ONEOFF_KEY;
@@ -2064,7 +2064,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v162";
+const APP_VERSION="v163";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
