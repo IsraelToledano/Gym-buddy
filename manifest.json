@@ -1,7 +1,7 @@
 {
-  "name": "Training Tracker",
-  "short_name": "Gym Buddy",
-  "description": "Push/Pull workout tracker with rest timer and PR trends",
+  "name": "FitBite",
+  "short_name": "FitBite",
+  "description": "Workouts, food log and meal ideas in one place",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

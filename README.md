@@ -1,2 +1,2 @@
-# Gym-buddy
+# FitBite
 Personal workout tracker 

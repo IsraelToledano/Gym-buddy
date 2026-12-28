@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#131110">
 <link rel="manifest" href="manifest.json">
-<title>Training Tracker</title>
+<title>FitBite</title>
+<meta name="apple-mobile-web-app-title" content="FitBite">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
@@ -2065,9 +2066,9 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v165";
+const APP_VERSION="v166";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
-function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,focusTrace:focusTraces()});}
+function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,routine:ROUTINE,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
    tapping a set box, record where the page is (scrollY, visual viewport, page
    height, the box's position) plus any scroll the app itself asks for. Last 8
@@ -3175,7 +3176,7 @@ const ovBack=(fn,sub,title)=>`<div class="ov-head"><button class="bk" onclick="$
 function needsOnboarding(){return !ROUTINE&&!HISTORY.length&&!CUR&&!PROFILE.name&&!SETTINGS.onboarded;}
 function openOnboarding(){
   closeOverlay();const p=PROFILE;
-  document.getElementById("overlayMount").innerHTML=`<div class="overlay ob">${ovBack("obSkip()","Gym Buddy","Welcome")}<div class="ov-body">
+  document.getElementById("overlayMount").innerHTML=`<div class="overlay ob">${ovBack("obSkip()","FitBite","Welcome")}<div class="ov-body">
     <p class="ob-p">Set up your profile. Everything you log stays on this phone, separate from anyone else's.</p>
     <div class="field"><label>Name</label><input id="obName" type="text" autocomplete="given-name" placeholder="Your name" value="${esc(p.name||"")}"></div>
     <div class="field-row"><div class="field"><label>Height</label><input id="obH" type="number" inputmode="decimal" placeholder="cm" value="${esc(p.heightCm)}"></div>
@@ -3650,7 +3651,7 @@ const FOODS_RAW=[
 ];
 
 /* ---------------- Food: log, daily summary, ideas (v149) ----------------
-   Everything lives here, in Gym Buddy. Photos go to the free AI server (Drape's Cloudflare
+   Everything lives here, in FitBite. Photos go to the free AI server (Drape's Cloudflare
    worker, /food) only to be read, and are dropped right after; only the result is kept.
    The AI names the foods and their grams; nutrition comes from the built-in table
    whenever the food is on it, and his weighed grams always win. */
@@ -3820,7 +3821,7 @@ function calibText(){const l=FOOD_CALIB.slice(-25);if(!l.length)return"";
   return l.map(x=>`${x.n}: you said ${x.e} g, he weighed ${x.a} g`).join("\n")+`\nOverall his portions run ${med>=1?"+":"−"}${Math.abs(fr((med-1)*100))}% vs your guesses.`;}
 function aiCode(){return SETTINGS.aiCode||"";}
 async function foodAsk(body,again,quiet){
-  // The server may let Gym Buddy in without a code; only a 401 asks for one.
+  // The server may let FitBite in without a code; only a 401 asks for one.
   let r;try{r=await fetch(FOOD_API,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(Object.assign({code:aiCode()},body))});}
   catch(e){throw Object.assign(new Error("No connection to the AI server. Check your internet and try again."),{status:0});}
   const j=await r.json().catch(()=>({}));
@@ -5521,15 +5522,15 @@ async function askCapture(){
 // stripped by backupSettings().
 function askData(meta){
   let snap;try{snap=askSnapshot();}catch(e){snap="(snapshot failed: "+(e&&e.message||e)+")";}
-  return `GYM BUDDY REPORT\n\n${snap}\n\nMETA: ${JSON.stringify(meta)}\n\n--- FULL DATA ---\n${backupBlob()}`;
+  return `FITBITE REPORT\n\n${snap}\n\nMETA: ${JSON.stringify(meta)}\n\n--- FULL DATA ---\n${backupBlob()}`;
 }
 async function askFiles(){
   const stamp=askStamp(),files=[];
   const meta={screen:CUR&&document.body.classList.contains("in-session")?`session ${CUR.day}`:"home",
     viewport:{w:window.innerWidth,h:window.innerHeight,scrollY:Math.round(window.scrollY)}};
-  try{const png=await Promise.race([askCapture(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("screen capture timed out")),6000))]);files.push(new File([png],`gym-buddy-screen-${stamp}.png`,{type:"image/png"}));}
+  try{const png=await Promise.race([askCapture(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("screen capture timed out")),6000))]);files.push(new File([png],`fitbite-screen-${stamp}.png`,{type:"image/png"}));}
   catch(e){meta.captureError=String(e&&e.message||e);}
-  files.push(new File([askData(meta)],`gym-buddy-data-${stamp}.txt`,{type:"text/plain"}));
+  files.push(new File([askData(meta)],`fitbite-data-${stamp}.txt`,{type:"text/plain"}));
   return files;
 }
 // "shared" | "shared-data-only" | "cancelled" | "needs-tap" | "unsupported" | "failed"
@@ -5539,7 +5540,7 @@ async function askShare(files){
   const can=l=>typeof nav.canShare!=="function"||!!nav.canShare({files:l});
   let list=files;
   if(!can(list)){list=files.filter(f=>f.type==="text/plain");if(!list.length||!can(list))return "unsupported";}
-  try{await nav.share({files:list,title:"Gym Buddy report"});return list.length===files.length?"shared":"shared-data-only";}
+  try{await nav.share({files:list,title:"FitBite report"});return list.length===files.length?"shared":"shared-data-only";}
   catch(e){const n=e&&e.name;if(n==="AbortError")return "cancelled";if(n==="NotAllowedError")return "needs-tap";return "failed";}
 }
 let askState="idle",askPending=null,askMsgT=null;
@@ -5649,6 +5650,7 @@ async function doImport(){const ta=document.getElementById("impArea");if(!ta)ret
   if(!data||!Array.isArray(data.history)){await showAlert("No history found in that backup.");return;}
   if(!(await showConfirm(`Restore ${data.history.length} session(s)? This replaces your current saved history, notes, and profile.`)))return;
   HISTORY=data.history;if(data.settings)SETTINGS=Object.assign(SETTINGS,data.settings);if(data.notes)NOTES=data.notes;if(data.profile)PROFILE=Object.assign({heightCm:"",weightKg:"",age:"",goal:""},data.profile);if(Array.isArray(data.tennis))TENNIS=data.tennis;if(Array.isArray(data.weights)){WEIGHTS=data.weights;await sset("weights",WEIGHTS);}if(data.food&&typeof data.food==="object"){FOOD=data.food;FOOD_CALIB=data.foodCalib||[];DISHES=data.dishes||[];if(data.foodSet)FOOD_SET=data.foodSet;if(Array.isArray(data.myFoods))MY_FOODS=data.myFoods;if(data.myAlias)MY_ALIAS=data.myAlias;await sset("myFoods",MY_FOODS);await sset("myAlias",MY_ALIAS);await foodSave();}if(Array.isArray(data.cardio))CARDIO=data.cardio;if(Array.isArray(data.customEx)){CUSTOM_EX=data.customEx;CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});}
+  if(data.routine&&typeof data.routine==="object"){ROUTINE=data.routine;await sset("routine",ROUTINE);} // older backups have none: keep what's here
   applyRoutine(ROUTINE); // the restored settings may take exercises out of the built-in days
   await sset("history",HISTORY);await sset("settings",SETTINGS);await sset("notes",NOTES);await sset("profile",PROFILE);await sset("tennis",TENNIS);await sset("cardio",CARDIO);await sset("customEx",CUSTOM_EX);updateProfileBtnState();applyTheme();showImport=false;renderHome();await showAlert("Restored "+HISTORY.length+" session(s).");}
 
@@ -5736,10 +5738,10 @@ const PUSH_URL="https://gym-buddy-push.srul7022.workers.dev";
 function pushPost(path,body){return fetch(PUSH_URL+path,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body),keepalive:true});}
 function b64urlToBytes(b){const s=atob(b.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((b.length+3)%4));return Uint8Array.from(s,c=>c.charCodeAt(0));}
 async function enablePush(){
-  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){await showAlert("Notifications only work when Gym Buddy is opened from its Home Screen icon (iOS 16.4 or newer).");return;}
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){await showAlert("Notifications only work when FitBite is opened from its Home Screen icon (iOS 16.4 or newer).");return;}
   try{
     const perm=await Notification.requestPermission();
-    if(perm!=="granted"){await showAlert("Notifications weren't allowed. You can turn them on in iPhone Settings → Notifications → Gym Buddy, then tap Turn on again.");return;}
+    if(perm!=="granted"){await showAlert("Notifications weren't allowed. You can turn them on in iPhone Settings → Notifications → FitBite (or Gym Buddy, if that is the name under your icon), then tap Turn on again.");return;}
     const reg=await navigator.serviceWorker.ready;
     const {key}=await (await fetch(PUSH_URL+"/vapid-public")).json();
     let sub=await reg.pushManager.getSubscription();
