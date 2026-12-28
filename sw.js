@@ -1,4 +1,4 @@
-const CACHE = "gym-buddy-v166";
+const CACHE = "gym-buddy-v167";
 const IMG_CACHE = "gym-buddy-exercise-img-v2";
 // Small notes the page leaves for the service worker (when the "still working
 // out?" nudge is due, when the current rest ends). Kept across versions.
@@ -90,8 +90,8 @@ self.addEventListener("message", (e) => {
 function fireNotification(label) {
   self.registration.showNotification(label || "Rest is up", {
     body: "Time for your next set.",
-    icon: "icon-192.png",
-    badge: "icon-192.png",
+    icon: "fitbite-192.png",
+    badge: "fitbite-192.png",
     vibrate: [120, 80, 120, 80, 200],
     tag: "rest-timer",
     renotify: true,
@@ -122,15 +122,15 @@ self.addEventListener("push", (e) => {
       if (k.type === "idle")
         return self.registration.showNotification("Still working out?", {
           body: `Nothing logged since ${k.lastLabel || "a while"}. Tap to finish — the workout will end at ${k.endLabel || "your last set + 5 min"}.`,
-          icon: "icon-192.png",
-          badge: "icon-192.png",
+          icon: "fitbite-192.png",
+          badge: "fitbite-192.png",
           tag: "idle-nudge",
           renotify: true,
         });
       return self.registration.showNotification("Rest is up 💪", {
         body: "Time for your next set.",
-        icon: "icon-192.png",
-        badge: "icon-192.png",
+        icon: "fitbite-192.png",
+        badge: "fitbite-192.png",
         tag: "rest-timer",
         renotify: true,
       });
