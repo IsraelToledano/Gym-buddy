@@ -2109,7 +2109,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v168";
+const APP_VERSION="v169";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,routine:ROUTINE,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2723,11 +2723,10 @@ function renderTrain(summary){
     html+=`<button class="off-btn${lv?" live":""}" onclick="openCardioSolo()">${tile("cardio","b")}<span><b>Cardio</b><small>${lv?"In progress":`${esc(st)}, ${cdGoal(st).min} min`}</small></span></button>`;}
   html+=`<button class="off-btn" onclick="openTennisLog()">${tile("tennis","y")}<span><b>Tennis</b><small>Log a session</small></span></button></div>`;
   const acts=recentActs();
-  if(acts.length){html+=`<div class="section-h">Recent</div><div class="hist-list">${acts.slice(0,4).map(actRowHtml).join("")}</div>`;
-    // One-offs and cardio can push the rotation off the short list, so the last A1, A2, B1 and B2 always show
-    const rot=DAY_LIST.map(k=>acts.find(a=>a.k==="w"&&a.r.day===k)).filter(a=>a&&!acts.slice(0,4).includes(a)).sort((a,b)=>b.date-a.date);
-    if(rot.length)html+=`<div class="section-h">Last strength days</div><div class="hist-list">${rot.map(actRowHtml).join("")}</div>`;
-    if(acts.length>4)html+=`<button class="linkbtn" style="width:100%;text-align:center;margin-top:8px" onclick="openAllActs()">See all ${acts.length}</button>`;}
+  if(acts.length){// One list by date, long enough to reach the last A1, A2, B1 and B2 even after a run of one-offs and cardio
+    const n=Math.min(25,Math.max(8,...DAY_LIST.map(k=>acts.findIndex(a=>a.k==="w"&&a.r.day===k)+1)));
+    html+=`<div class="section-h">Recent</div><div class="hist-list">${acts.slice(0,n).map(actRowHtml).join("")}</div>`;
+    if(acts.length>n)html+=`<button class="linkbtn" style="width:100%;text-align:center;margin-top:8px" onclick="openAllActs()">See all ${acts.length}</button>`;}
   app.innerHTML=html;
 }
 /* One list for everything he did: workouts, cardio on its own, tennis. Cardio done inside a workout is
