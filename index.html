@@ -840,7 +840,8 @@
   .fd-log button{background:var(--teal);color:#fff;border:0;border-radius:16px;padding:14px 4px;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.fd-log button span{font-size:22px}.fd-log button:active{opacity:.8}
   .fd-insp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .fd-insp button{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:700;color:var(--ink);font-size:14px}
-  .fd-eq{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:var(--bg2);border-radius:14px;padding:12px 6px}.fd-eq b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1}.fd-eq small{font-size:11.5px;color:var(--ink-dim);white-space:nowrap}.fd-eq i{font-style:normal;font-size:20px;color:var(--ink-faint)}.fd-eq .df b{color:var(--ink)}.fd-eq .et b{color:var(--ink)}
+  .fd-eq em{display:block;font-style:normal;font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;line-height:1.35}.fd-eq small{display:block;margin-bottom:3px}
+  .fd-eq{display:flex;align-items:flex-start;justify-content:center;gap:10px;margin-top:14px;background:var(--bg2);border-radius:14px;padding:12px 6px}.fd-eq b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1}.fd-eq small{font-size:11.5px;color:var(--ink-dim);white-space:nowrap}.fd-eq i{font-style:normal;font-size:20px;color:var(--ink-faint)}.fd-eq .df b{color:var(--ink)}.fd-eq .et b{color:var(--ink)}
   .fd-why2{margin-top:6px;text-align:left}.fd-why2>summary{list-style:none;cursor:pointer;color:var(--teal);font-weight:700;font-size:13px;text-align:center;padding:6px 0}
   .fd-why2>summary::-webkit-details-marker{display:none}.fd-why2 .fd-wf{margin-top:4px}
   .id-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card-hi);min-height:186px}
@@ -2111,7 +2112,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v170";
+const APP_VERSION="v171";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,routine:ROUTINE,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -3979,7 +3980,7 @@ function foodSummaryHtml(d,t,g){const eaten=fr(t.kcal),left=g.kcal-eaten,isT=d==
   const nb=(name,e,tg,u,okOver)=>{const pct=Math.min(100,tg?e/tg*100:0),over=!okOver&&e>tg*1.1;return`<div class="nb"><span class="nb-n">${name}</span><span class="nb-b"><i style="width:${pct}%;${over?"background:var(--amber)":""}"></i></span><span class="nb-v"><b>${u==="s"?(Math.round(e*2)/2):fr(e)}</b> / ${tg}${u==="g"?" g":""}</span></div>`;};
   return`<div class="cal fd-sum"><div class="fd-two"><div><b>${cal(eaten)}</b><span>eaten</span></div><div class="l"><b>${cal(Math.abs(left))}</b><span>${left<0?"over budget":isT?"left to eat":"left"}</span></div></div>
    <div class="fd-bar" role="img" aria-label="${cal(eaten)} eaten of ${cal(g.kcal)} calories">${left<0?`<i style="width:${g.kcal/eaten*100}%"></i><i class="ov" style="left:${g.kcal/eaten*100}%;right:0"></i>`:`<i style="width:${eaten/g.kcal*100}%"></i>`}</div><div class="fd-of">${cal(g.kcal)} calories for the day</div>
-   <div class="fd-eq"><div><b>${cal(g.even)}</b><small>you burn</small></div><i>−</i><div class="df"><b>${cal(g.even-g.kcal)}</b><small>planned deficit</small></div><i>=</i><div class="et"><b>${cal(g.kcal)}</b><small>to eat</small></div></div>
+   <div class="fd-eq"><div><b>${cal(g.even)}</b><small>${isT?"you burn":"you burned"}</small><em>${cal(g.rest)} basic</em><em>+ ${cal(fr(g.even)-g.rest)} workouts</em></div><i>−</i><div class="df"><b>${cal(g.even-g.kcal)}</b><small>planned deficit</small></div><i>=</i><div class="et"><b>${cal(g.kcal)}</b><small>to eat</small></div></div>
    <details class="fd-why2" ${FOOD_WHY?"open":""} ontoggle="FOOD_WHY=this.open"><summary>About ${(gap*7/7700).toFixed(1)} kg a week · How it works</summary><div class="fd-wf">
     <div class="r"><span>Normal day</span><b>${cal(g.rest)}</b></div>${parts.map(x=>`<div class="r"><span>${esc(x[0])}</span><b>+${cal(x[1])}</b></div>`).join("")}
     <div class="r minus"><span>Planned deficit</span><b>−${cal(gap)}</b></div>${g.burn?`<div class="r minus"><span>Half the exercise, kept as extra deficit</span><b>−${cal(g.burn-half)}</b></div>`:""}
