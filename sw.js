@@ -4,6 +4,7 @@ const IMG_CACHE = "gym-buddy-exercise-img-v2";
 // out?" nudge is due, when the current rest ends). Kept across versions.
 const META_CACHE = "gym-buddy-meta";
 const IMG_PATH = "/Gym-buddy/img/exercises/";
+const FOOD_IMG_PATH = "/Gym-buddy/img/food/";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
@@ -32,7 +33,7 @@ self.addEventListener("fetch", (e) => {
   // in their own cache so an app-shell version bump doesn't force a
   // re-download of every image on the next gym session.
   const url = new URL(e.request.url);
-  if (url.pathname.includes(IMG_PATH)) {
+  if (url.pathname.includes(IMG_PATH) || url.pathname.includes(FOOD_IMG_PATH)) {
     e.respondWith(
       caches.open(IMG_CACHE).then((c) =>
         c.match(e.request).then((hit) => {
