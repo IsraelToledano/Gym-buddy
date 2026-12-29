@@ -822,9 +822,11 @@
   .fd-nav button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px}
   .fd-nav button:disabled{opacity:.35}
   .fd-sum{text-align:center;padding:16px}
-  .fd-k{font-weight:700;color:var(--ink-dim);font-size:14px}
-  .fd-left{margin:6px 0 0;display:flex;flex-direction:column;align-items:center}.fd-left b{font-family:'Barlow Condensed',sans-serif;font-size:64px;line-height:.95;font-weight:700;color:var(--teal)}
-  .fd-left span{font-weight:700;font-size:15px;color:var(--ink-dim)}.fd-left.over b{color:var(--amber)}
+  /* Eaten and left are told apart by filled and empty, not by color (his choice, Dec 30 2026). Striped = over. */
+  .fd-two{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px;text-align:left}.fd-two .l{text-align:right}
+  .fd-two b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:44px;line-height:.95;font-weight:700;color:var(--ink)}.fd-two .l b{font-size:64px}.fd-two span{font-weight:700;font-size:13px;color:var(--ink-dim)}
+  .fd-bar{position:relative;height:30px;border-radius:10px;border:2px solid var(--ink);overflow:hidden}.fd-bar i{position:absolute;top:0;bottom:0;left:0;background:var(--ink)}.fd-bar .ov{background:repeating-linear-gradient(135deg,var(--ink) 0 4px,transparent 4px 9px);border-left:3px solid var(--card)}
+  .fd-of{font-size:13px;color:var(--ink-dim);margin-top:6px}
   .fb-bar{position:relative;height:22px;border-radius:11px;background:var(--bg2);margin:14px 0 6px;overflow:hidden}
   .fb-bar i{position:absolute;top:0;bottom:0;left:0}
   .fb-base{background:rgba(42,140,122,.22)}.fb-bonus{background:repeating-linear-gradient(135deg,rgba(42,140,122,.42) 0 5px,rgba(42,140,122,.2) 5px 10px)}
@@ -838,7 +840,7 @@
   .fd-log button{background:var(--teal);color:#fff;border:0;border-radius:16px;padding:14px 4px;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}.fd-log button span{font-size:22px}.fd-log button:active{opacity:.8}
   .fd-insp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
   .fd-insp button{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;font-weight:700;color:var(--ink);font-size:14px}
-  .fd-eq{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:var(--bg2);border-radius:14px;padding:12px 6px}.fd-eq b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1}.fd-eq small{font-size:11.5px;color:var(--ink-dim);white-space:nowrap}.fd-eq i{font-style:normal;font-size:20px;color:var(--ink-faint)}.fd-eq .df b{color:var(--amber)}.fd-eq .et b{color:var(--teal)}
+  .fd-eq{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;background:var(--bg2);border-radius:14px;padding:12px 6px}.fd-eq b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:26px;line-height:1}.fd-eq small{font-size:11.5px;color:var(--ink-dim);white-space:nowrap}.fd-eq i{font-style:normal;font-size:20px;color:var(--ink-faint)}.fd-eq .df b{color:var(--ink)}.fd-eq .et b{color:var(--ink)}
   .fd-why2{margin-top:6px;text-align:left}.fd-why2>summary{list-style:none;cursor:pointer;color:var(--teal);font-weight:700;font-size:13px;text-align:center;padding:6px 0}
   .fd-why2>summary::-webkit-details-marker{display:none}.fd-why2 .fd-wf{margin-top:4px}
   .id-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card-hi);min-height:186px}
@@ -856,10 +858,10 @@
   .fd-wi{width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px;font-weight:700;color:var(--ink);font-size:14px;margin-bottom:12px}
   .fd-wf{margin-top:14px;text-align:left;border-top:1px solid var(--line);padding-top:12px}.fd-wh{font-weight:700;font-size:14px;margin-bottom:4px}
   .fd-wf .r{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:5px 0;font-size:15px}.fd-wf .r b{font-size:17px;white-space:nowrap}.fd-wf small{display:block;color:var(--ink-faint);font-size:12px;margin-top:1px}
-  .fd-wf .r.tot{border-top:2px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:700}.fd-wf .r.tot b{color:var(--teal);font-size:20px}.fd-wf .r.minus b{color:var(--amber)}
+  .fd-wf .r.tot{border-top:2px solid var(--ink);margin-top:4px;padding-top:8px;font-weight:700}.fd-wf .r.tot b{font-size:20px}
   .fd-ex{font-size:13px;color:var(--ink-dim);margin-top:10px;text-align:left;line-height:1.4}
-  .fd-def{margin-top:10px;text-align:left;font-size:14px;padding:9px 12px;border-radius:12px;background:rgba(42,140,122,.1);color:var(--ink)}
-  .fd-def.bad{background:rgba(224,122,47,.12)}.fd-def small{display:block;color:var(--ink-faint);font-size:12px;margin-top:2px}
+  .fd-def{margin-top:10px;text-align:left;font-size:14px;padding:9px 12px;border-radius:12px;background:var(--bg2);color:var(--ink)}
+  .fd-def small{display:block;color:var(--ink-faint);font-size:12px;margin-top:2px}
   .fd-pn{font-size:12px;color:var(--ink-dim);text-align:left;margin-top:8px;background:var(--bg2);border-radius:10px;padding:8px 10px}
   .fd-prog{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;color:var(--ink)}
   .fd-prog span:first-child{font-size:22px}.fd-prog span:nth-child(2){flex:1}.fd-prog small{display:block;color:var(--ink-faint);font-size:12px}.fd-prog span:last-child{font-size:22px;color:var(--ink-faint)}
@@ -2109,7 +2111,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v169";
+const APP_VERSION="v170";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,routine:ROUTINE,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -3975,8 +3977,8 @@ function foodBurnWhy(d){const p=dayBurnParts(ymdTs(d));return p.map(x=>`${esc(x[
 function foodSummaryHtml(d,t,g){const eaten=fr(t.kcal),left=g.kcal-eaten,isT=d===ymdLocal(new Date()),half=g.kcal-g.base,gap=g.rest-g.base,def=g.even-eaten;
   const parts=dayBurnParts(ymdTs(d)),pw=parts.map(x=>`${cal(x[1])} ${/orkout$/.test(x[0])?"at the gym":esc(x[0].toLowerCase())}`).join(" + ");
   const nb=(name,e,tg,u,okOver)=>{const pct=Math.min(100,tg?e/tg*100:0),over=!okOver&&e>tg*1.1;return`<div class="nb"><span class="nb-n">${name}</span><span class="nb-b"><i style="width:${pct}%;${over?"background:var(--amber)":""}"></i></span><span class="nb-v"><b>${u==="s"?(Math.round(e*2)/2):fr(e)}</b> / ${tg}${u==="g"?" g":""}</span></div>`;};
-  return`<div class="cal fd-sum"><div class="fd-k">${left>=0?(isT?"Today you can still eat":"That day you had left"):(isT?"Today you're over budget by":"That day you went over by")}</div>
-   <div class="fd-left${left<0?" over":""}"><b>${cal(Math.abs(left))}</b><span>calories</span></div><div class="fd-kc">${cal(eaten)} eaten of ${cal(g.kcal)}</div>
+  return`<div class="cal fd-sum"><div class="fd-two"><div><b>${cal(eaten)}</b><span>eaten</span></div><div class="l"><b>${cal(Math.abs(left))}</b><span>${left<0?"over budget":isT?"left to eat":"left"}</span></div></div>
+   <div class="fd-bar" role="img" aria-label="${cal(eaten)} eaten of ${cal(g.kcal)} calories">${left<0?`<i style="width:${g.kcal/eaten*100}%"></i><i class="ov" style="left:${g.kcal/eaten*100}%;right:0"></i>`:`<i style="width:${eaten/g.kcal*100}%"></i>`}</div><div class="fd-of">${cal(g.kcal)} calories for the day</div>
    <div class="fd-eq"><div><b>${cal(g.even)}</b><small>you burn</small></div><i>−</i><div class="df"><b>${cal(g.even-g.kcal)}</b><small>planned deficit</small></div><i>=</i><div class="et"><b>${cal(g.kcal)}</b><small>to eat</small></div></div>
    <details class="fd-why2" ${FOOD_WHY?"open":""} ontoggle="FOOD_WHY=this.open"><summary>About ${(gap*7/7700).toFixed(1)} kg a week · How it works</summary><div class="fd-wf">
     <div class="r"><span>Normal day</span><b>${cal(g.rest)}</b></div>${parts.map(x=>`<div class="r"><span>${esc(x[0])}</span><b>+${cal(x[1])}</b></div>`).join("")}
