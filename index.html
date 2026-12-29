@@ -3975,7 +3975,7 @@ function foodSummaryHtml(d,t,g){const eaten=fr(t.kcal),left=g.kcal-eaten,isT=d==
   return`<div class="cal fd-sum"><div class="fd-k">${left>=0?(isT?"Today you can still eat":"That day you had left"):(isT?"Today you're over budget by":"That day you went over by")}</div>
    <div class="fd-left${left<0?" over":""}"><b>${cal(Math.abs(left))}</b><span>calories</span></div><div class="fd-kc">${cal(eaten)} eaten of ${cal(g.kcal)}</div>
    <div class="fd-eq"><div><b>${cal(g.even)}</b><small>you burn</small></div><i>−</i><div class="df"><b>${cal(g.even-g.kcal)}</b><small>planned deficit</small></div><i>=</i><div class="et"><b>${cal(g.kcal)}</b><small>to eat</small></div></div>
-   <details class="fd-why2" ${FOOD_WHY?"open":""} ontoggle="FOOD_WHY=this.open"><summary>About ${((g.even-g.kcal)*7/7700).toFixed(1)} kg a week · How it works</summary><div class="fd-wf">
+   <details class="fd-why2" ${FOOD_WHY?"open":""} ontoggle="FOOD_WHY=this.open"><summary>About ${(gap*7/7700).toFixed(1)} kg a week · How it works</summary><div class="fd-wf">
     <div class="r"><span>Normal day</span><b>${cal(g.rest)}</b></div>${parts.map(x=>`<div class="r"><span>${esc(x[0])}</span><b>+${cal(x[1])}</b></div>`).join("")}
     <div class="r minus"><span>Planned deficit</span><b>−${cal(gap)}</b></div>${g.burn?`<div class="r minus"><span>Half the exercise, kept as extra deficit</span><b>−${cal(g.burn-half)}</b></div>`:""}
     <div class="r tot"><span>To eat</span><b>${cal(g.kcal)}</b></div></div>
