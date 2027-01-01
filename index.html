@@ -892,6 +892,11 @@
   .fd-e:last-child{border-bottom:0}.fd-e small{display:block;color:var(--ink-faint);font-size:12px;margin-top:2px}.fd-ek{font-weight:800;font-size:15px}
   .fd-pend{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(0,0,0,.08);padding:8px 0;margin-top:6px}.fd-pend small{display:block;color:var(--ink-faint);font-size:12px}.fd-pb{display:flex;gap:10px;flex-shrink:0}
   .fd-idea{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.fd-idea small{color:var(--ink-faint)}
+  .fd-ms{font-size:13px;color:var(--ink-dim);margin:18px 2px 0;line-height:1.4}
+  .fd-open{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;margin-top:10px}.fd-open>span{flex:1;min-width:0}.fd-open b{display:block;font-size:15px}.fd-open small{display:block;font-size:12.5px;color:var(--ink-dim);margin-top:1px}
+  .fd-open button,.fr-ch button{min-height:44px;border-radius:12px;padding:0 14px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+  .fr-d{border-top:1px solid var(--line);padding:12px 0}.fr-t{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.fr-t b{font-size:15px}.fr-t small{font-size:12.5px;color:var(--ink-dim)}
+  .fr-ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fr-ch button.on{background:var(--ink);border-color:var(--ink);color:var(--card)}.fr-ch .fs-link{min-height:44px;background:none;border:0;color:var(--teal);padding:0 6px}
   #foodSheet{position:fixed;inset:0;z-index:300}
   .fs-bg{position:absolute;inset:0;background:rgba(0,0,0,.45)}
   .fs-card{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));color:var(--ink)}
@@ -2112,7 +2117,7 @@ const mem={};
 const LS_PREFIX="gymbuddy:";
 async function sget(k,def){if(!HAS_STORE)return(k in mem)?mem[k]:def;try{const raw=window.localStorage.getItem(LS_PREFIX+k);return raw!=null?JSON.parse(raw):def;}catch(e){return def;}}
 async function sset(k,v){mem[k]=v;if(!HAS_STORE)return;try{window.localStorage.setItem(LS_PREFIX+k,JSON.stringify(v));}catch(e){}}
-const APP_VERSION="v172";
+const APP_VERSION="v174";
 function backupSettings(){const s=Object.assign({},SETTINGS);delete s.ghToken;delete s.pushSub;delete s.aiCode;return s;}
 function backupBlob(){return JSON.stringify({v:2,exportedAt:Date.now(),settings:backupSettings(),notes:NOTES,history:HISTORY,profile:PROFILE,tennis:TENNIS,cardio:CARDIO,weights:WEIGHTS,food:FOOD,foodCalib:FOOD_CALIB,dishes:DISHES,foodSet:FOOD_SET,myFoods:MY_FOODS,myAlias:MY_ALIAS,customEx:CUSTOM_EX,routine:ROUTINE,focusTrace:focusTraces()});}
 /* Diagnostics for the "page jumps when I tap a reps box" report: for 2.5s after
@@ -2884,13 +2889,13 @@ function pgPeriods(per){const today=ymdLocal(new Date()),out=[];const now=new Da
     if(per==="week"){s=new Date(wkStart(today)+"T12:00");s.setDate(s.getDate()-7*k);e=new Date(s);e.setDate(e.getDate()+6);l=k?s.toLocaleDateString("en-US",{month:"numeric",day:"numeric"}):"now";}
     else{s=new Date(now.getFullYear(),now.getMonth()-k,1,12);e=new Date(now.getFullYear(),now.getMonth()-k+1,0,12);l=k?s.toLocaleDateString("en-US",{month:"short"}):"now";}
     out.push({a:ymdLocal(s),b:ymdLocal(e),l,cur:!k});}
-  const inP=(ds,x)=>ds>=x.a&&ds<=x.b,first={};
+  const inP=(ds,x)=>ds>=x.a&&ds<=x.b,first={},part=foodPartDays();
   out.forEach(x=>{const hs=HISTORY.filter(h=>h&&h.date&&inP(ymdLocal(new Date(h.date)),x));x.n=hs.length;
     // strength: best estimated 1-rep max of each exercise, against its first value in this window, averaged
     const r={};hs.forEach(h=>{(h.exOrder||Object.keys(h.ex||{})).forEach(n=>{const lg=sessionLog(h,n);if(!lg||lg.skipped)return;let best=0;lg.sets.forEach(st=>{const w=parseFloat(st.weight)||0,rp=parseInt(st.reps)||0;if(w&&rp&&rp<=15)best=Math.max(best,w*(1+rp/30));});if(best)r[n]=Math.max(r[n]||0,best);});});
     const vs=[];for(const n in r){if(first[n]==null)first[n]=r[n];vs.push(r[n]/first[n]);}x.str=vs.length?Math.round((vs.reduce((a,b)=>a+b,0)/vs.length-1)*100):null;
     const rows=[];for(let q=new Date(x.a+"T12:00");ymdLocal(q)<=x.b;q.setDate(q.getDate()+1)){const d=ymdLocal(q);if(d>=today)break;const fr0=foodDayRow(d);if(fr0)rows.push(fr0);}
-    x.fn=rows.length;x.fe=rows.length?fr(rows.reduce((a,r0)=>a+r0.e,0)/rows.length):null;x.fg=rows.length?fr(rows.reduce((a,r0)=>a+r0.g,0)/rows.length):null;x.def=rows.reduce((a,r0)=>a+r0.def,0);
+    x.fn=rows.length;x.fp=part.filter(d=>inP(d,x)).length;x.fe=rows.length?fr(rows.reduce((a,r0)=>a+r0.e,0)/rows.length):null;x.fg=rows.length?fr(rows.reduce((a,r0)=>a+r0.g,0)/rows.length):null;x.def=rows.reduce((a,r0)=>a+r0.def,0);
     const ws=WEIGHTS.filter(v=>inP(v.d,x));x.w=ws.length?ws.reduce((a,v)=>a+v.w,0)/ws.length:null;});
   return out;}
 function pgInsights(ps,per){const out=[];const fw=ps.filter(x=>x.fn>=(per==="week"?4:12)),ww=ps.filter(x=>x.w!=null);
@@ -2912,16 +2917,16 @@ function renderProgress(){titleEl.textContent="Progress";subEl.textContent="Trai
   const line=(vals,fmt,col)=>{const vs=vals.filter(v=>v!=null);if(!vs.length)return`<div style="height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink-faint);font-size:12px">no data yet</div>`;let lo=Math.min(...vs),hi=Math.max(...vs);if(hi-lo<(col?1:4)){const m=(hi+lo)/2,h=col?.5:2;lo=m-h;hi=m+h;}const Y=v=>50-(v-lo)/(hi-lo)*32;const pts=vals.map((v,k)=>v==null?null:[X(k),Y(v)]).filter(Boolean);const cl=col||"var(--violet)";
     return`<svg viewBox="0 0 320 56" style="width:100%;display:block">${pts.length>1?`<polyline points="${pts.map(a=>a.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="${cl}" stroke-width="2.5" stroke-linejoin="round"/>`:""}${vals.map((v,k)=>v==null?"":`<circle cx="${X(k)}" cy="${Y(v)}" r="3.5" fill="var(--card)" stroke="${cl}" stroke-width="2"/><text x="${X(k)}" y="${Y(v)-7}" font-size="9" font-weight="700" text-anchor="middle" fill="var(--ink-dim)">${fmt(v)}</text>`).join("")}</svg>`;};
   const rh=(a,b)=>`<div class="pg-rh"><b>${a}</b><span>${b}</span></div>`;
-  const story=`<b>${c.n} workout${c.n===1?"":"s"}</b> of ${goal}${pv?` (last ${u} ${pv.n})`:""}. `+(c.fn?`You ate <b>${cal(c.fe)} a day</b> against a ${cal(c.fg)} budget, <b>${cal(Math.abs(c.def))} ${c.def>=0?"under":"over"}</b> what you burned (≈ ${(Math.abs(c.def)/7700).toFixed(2)} kg).`:`No full day of food logged yet this ${u}.`)+" "+(c.w!=null?`Weight <b>${c.w.toFixed(1)} kg</b>${pv&&pv.w!=null?` (${c.w<=pv.w?"−":"+"}${Math.abs(c.w-pv.w).toFixed(1)})`:""}.`:`No weigh-in this ${u}.`);
-  const I=pgInsights(ps,per);
+  const story=`<b>${c.n} workout${c.n===1?"":"s"}</b> of ${goal}${pv?` (last ${u} ${pv.n})`:""}. `+(c.fn?`On ${c.fn} complete food day${c.fn===1?"":"s"} you ate <b>${cal(c.fe)} a day</b> against a ${cal(c.fg)} budget, <b>${cal(Math.abs(c.def))} ${c.def>=0?"under":"over"}</b> what you burned (≈ ${(Math.abs(c.def)/7700).toFixed(2)} kg).`:`No complete day of food yet this ${u}.`)+" "+(c.w!=null?`Weight <b>${c.w.toFixed(1)} kg</b>${pv&&pv.w!=null?` (${c.w<=pv.w?"−":"+"}${Math.abs(c.w-pv.w).toFixed(1)})`:""}.`:`No weigh-in this ${u}.`);
+  const I=pgInsights(ps,per),partN=foodPartDays().length;
   const ins=I.ok?I.lines.map(l=>`<div class="pg-ins">• ${l}</div>`).join("")+`<div class="pg-sm">From your own log. It shows what went together, not proof of cause.</div>`
-    :`<div class="pg-ins" style="color:var(--ink-dim)">Not enough data yet to say. This needs about <b>${I.need} ${u}s</b> with food logged and weigh-ins; you have ${I.fw} ${u}${I.fw===1?"":"s"} of food and ${WEIGHTS.length} weigh-in${WEIGHTS.length===1?"":"s"}.</div><div class="pg-bar"><i style="width:${Math.min(100,Math.min(I.fw/I.need,(I.ww)/I.need)*100)}%"></i></div><div class="pg-sm">Then this says things like "weeks with 3+ workouts: weight −0.4 kg; with fewer: −0.1 kg".</div>`;
+    :`<div class="pg-ins" style="color:var(--ink-dim)">Not enough data yet to say. This needs about <b>${I.need} ${u}s</b> with ${per==="week"?4:12}+ complete food days and weigh-ins; you have ${I.fw} ${u}${I.fw===1?"":"s"} of food and ${WEIGHTS.length} weigh-in${WEIGHTS.length===1?"":"s"}.</div><div class="pg-bar"><i style="width:${Math.min(100,Math.min(I.fw/I.need,(I.ww)/I.need)*100)}%"></i></div><div class="pg-sm">Then this says things like "weeks with 3+ workouts: weight −0.4 kg; with fewer: −0.1 kg".</div>`;
   let h=navLinks([["train","🏋️","Workouts"],["food","🍽️","Food"],["coach","💬","Coach"]])+`<div class="pv-tog">${[["week","Weeks"],["month","Months"]].map(([k,n])=>`<button class="${per===k?"on":""}" onclick="PG_PER='${k}';renderHome()">${n}</button>`).join("")}</div>
-   <div class="section-h" style="margin-top:4px">This ${u} so far</div><div class="cal" style="padding:14px 16px;font-size:16px;line-height:1.45">${story}</div>
+   <div class="section-h" style="margin-top:4px">This ${u} so far</div><div class="cal" style="padding:14px 16px;font-size:16px;line-height:1.45">${story}</div>${partN?`<div class="cal fd-open"><span><b>${partN} day${partN===1?"":"s"} left out</b><small>Some meals are missing, so ${partN===1?"it isn't":"they aren't"} in any calorie number here${c.fp?` (${c.fp} this ${u})`:""}</small></span><button onclick="foodReview()">Review</button></div>`:""}
    <div class="section-h">Last ${N} ${u}s, side by side</div><div class="cal" style="padding:10px 14px 6px">
     <div class="pg-row">${rh("Workouts",`goal ${goal} a ${u}`)}${bars(ps.map(x=>x.n),Math.max(goal+1,...ps.map(x=>x.n)),goal,v=>v>=goal?"var(--green)":"var(--amber)",v=>v)}</div>
     <div class="pg-row">${rh("Strength","all lifts, vs the first "+u+" here")}${line(ps.map(x=>x.str),v=>(v>0?"+":"")+v+"%")}</div>
-    <div class="pg-row">${rh("Calories a day","green: on budget · orange: over")}${bars(ps.map(x=>x.fe),Math.max(2000,...ps.map(x=>x.fe||0))*1.1,0,(v,k)=>v>ps[k].fg*1.05?"var(--amber)":"var(--teal)",v=>(v/1000).toFixed(1)+"k")}</div>
+    <div class="pg-row">${rh("Calories a day","complete days · orange: over")}${bars(ps.map(x=>x.fe),Math.max(2000,...ps.map(x=>x.fe||0))*1.1,0,(v,k)=>v>ps[k].fg*1.05?"var(--amber)":"var(--teal)",v=>(v/1000).toFixed(1)+"k")}</div>
     <div class="pg-row">${rh("Weight",u+"ly average")}${line(ps.map(x=>x.w),v=>v.toFixed(1),"var(--teal)")}</div>
     <svg viewBox="0 0 320 14" style="width:100%;display:block">${ps.map((x,k)=>`<text x="${X(k)}" y="11" font-size="9" text-anchor="middle" fill="var(--ink-faint)">${x.l}</text>`).join("")}</svg></div>
    <div class="section-h">Do they move together?</div><div class="cal" style="padding:14px 16px">${ins}</div>`;
@@ -3901,6 +3906,19 @@ function fruitServ(i){const sh=i.fruit||0;if(!sh)return 0;const pc=FOOD_PC[i.n]|
 function itemTot(i){const k=(+i.g||0)/100;return{kcal:i.kcal*k,p:i.p*k,c:i.c*k,f:i.f*k,fib:itemFib(i)*k,veg:(i.veg||0)*(+i.g||0)/80,fruit:fruitServ(i)};}
 function sumItems(items){const t={kcal:0,p:0,c:0,f:0,fib:0,veg:0,fruit:0};(items||[]).forEach(i=>{const x=itemTot(i);for(const k in t)t[k]+=x[k];});return t;}
 function dayFoods(d){return FOOD[d]||[];}
+/* A day counts in averages and deficits only when it's complete: each of the four meals has food with numbers, or was
+   explicitly marked as skipped (FOOD_SET.skip, so it travels in the backup). Anything else is a partly logged day. */
+function foodMealState(d,k){const es=dayFoods(d).filter(e=>e.meal===k);
+  if(es.some(e=>e.pending)||FOOD_QL.some(q=>q.d===d&&q.meal===k))return"wait";
+  if(es.some(e=>e.items&&e.items.length))return"log";
+  return((FOOD_SET.skip||{})[d]||[]).includes(k)?"skip":"open";}
+function foodMissing(d){return MEALS.filter(([k])=>{const st=foodMealState(d,k);return st==="open"||st==="wait";});}
+function foodDayFull(d){return!foodMissing(d).length;}
+// Days before today that have some food or a skip mark, but aren't complete. Newest first.
+function foodPartDays(){const today=ymdLocal(new Date());return[...new Set(Object.keys(FOOD).filter(d=>FOOD[d].length).concat(Object.keys(FOOD_SET.skip||{}),FOOD_QL.map(q=>q.d)))].filter(d=>d<today&&!foodDayFull(d)).sort().reverse();}
+async function foodSkip(d,k,on){const a=FOOD_SET.skip||(FOOD_SET.skip={}),l=(a[d]||[]).filter(x=>x!==k);if(on)l.push(k);if(l.length)a[d]=l;else delete a[d];await foodSave();}
+// Food logged for a meal replaces its skip mark, so deleting that food later doesn't bring the mark back.
+function foodSkipTidy(){const a=FOOD_SET.skip;if(!a)return;Object.keys(a).forEach(d=>{a[d]=a[d].filter(k=>!dayFoods(d).some(e=>e.meal===k));if(!a[d].length)delete a[d];});}
 function dayTotals(d){return sumItems(dayFoods(d).flatMap(e=>e.items));}
 function ymdTs(d){const [y,m,dd]=d.split("-").map(Number);return new Date(y,m-1,dd,12).getTime();}
 function latestKg(){const w=WEIGHTS[WEIGHTS.length-1];return w?w.w:(bodyKg()||63);}
@@ -3921,7 +3939,7 @@ const cal=n=>fr(n).toLocaleString();
 function foodMatch(t,g){const ks=["kcal","p","c","f","veg","fruit"];return fr(100*ks.reduce((a,k)=>{let e=t[k];if(k==="veg"&&e>g[k])e=g[k];if(k==="p"&&e>g[k])e=Math.max(g[k],e-g[k]*.3);return a+Math.max(0,1-Math.abs(e-g[k])/(g[k]||1));},0)/ks.length);}
 // A stall: weekly averages (3+ weigh-ins) down less than 0.1 kg over 3 weeks.
 function foodStall(){const wk=weeklyW().filter(x=>x.n>=3);if(wk.length<4)return false;const a=wk[wk.length-4].avg,b=wk[wk.length-1].avg;return a-b<0.1&&foodBase()-100>=1400;}
-async function foodSave(){await sset("food",FOOD);await sset("foodCalib",FOOD_CALIB);await sset("dishes",DISHES);await sset("foodSet",FOOD_SET);foodBackupSoon();}
+async function foodSave(){foodSkipTidy();await sset("food",FOOD);await sset("foodCalib",FOOD_CALIB);await sset("dishes",DISHES);await sset("foodSet",FOOD_SET);foodBackupSoon();}
 let foodBkT=null,FOOD_DIRTY=false;function foodBackupSoon(){if(!SETTINGS.ghToken)return;FOOD_DIRTY=true;clearTimeout(foodBkT);foodBkT=setTimeout(foodFlush,20000);}
 function foodFlush(){clearTimeout(foodBkT);if(!FOOD_DIRTY||CUR||!SETTINGS.ghToken)return;FOOD_DIRTY=false;githubBackup();}
 function foodFind(name){const m=foodLookup(name);return m?m.f:null;}
@@ -3963,7 +3981,7 @@ async function foodAskCode(){return new Promise(res=>{
 /* ---- the sheet ---- */
 function foodSheet(html){let s=document.getElementById("foodSheet");if(!s){s=document.createElement("div");s.id="foodSheet";document.body.appendChild(s);}
   s.innerHTML=`<div class="fs-bg" onclick="foodSheetClose()"></div><div class="fs-card">${html}</div>`;s.classList.add("on");}
-function foodSheetClose(){const s=document.getElementById("foodSheet");if(s)s.remove();}
+function foodSheetClose(){FOOD_MEAL=null;const s=document.getElementById("foodSheet");if(s)s.remove();}
 
 /* ---- the Food tab ---- */
 function renderFood(){picsPreload();
@@ -3980,10 +3998,15 @@ function renderFood(){picsPreload();
     ${pn>1?`<button class="fs-b" style="width:100%;margin-top:8px" onclick="foodRunPending(true)">Estimate all now</button>`:""}</div>`;
   const q=foodQueueCount();if(q)html+=`<div class="nudge"><span>⏳</span><div>${q} meal${q>1?"s":""} with photos waiting. ${foodWhy()} They're read automatically once the AI is reachable. <button class="fs-link" onclick="foodRunQueue(true)">Try now</button></div></div>`;
   const list=dayFoods(d);
-  MEALS.forEach(([k,n])=>{const es=list.filter(e=>e.meal===k);if(!es.length)return;const mt=sumItems(es.flatMap(e=>e.items));
+  const miss=foodMissing(d),names=miss.map(x=>x[1].toLowerCase()),yd=ymdLocal(new Date(new Date().setDate(new Date().getDate()-1))),ym=isT&&foodPartDays().includes(yd)?foodMissing(yd).map(x=>x[1].toLowerCase()):[];
+  const andL=a=>a.length>1?a.slice(0,-1).join(", ")+" and "+a[a.length-1]:a[0];
+  if(ym.length)html+=`<div class="cal fd-open" style="margin-top:14px"><span><b>Yesterday isn't complete</b><small>Missing ${andL(ym)}</small></span><button onclick="foodDay(-1)">Finish it</button></div>`;
+  html+=`<div class="fd-ms">${!miss.length?(isT?"All meals are in. Today counts in your averages from tomorrow.":"All meals are in. This day counts in your averages."):isT?"A day counts in your averages once every meal is logged or skipped.":list.length?`Not in your averages: missing ${andL(names)}.`:"Nothing logged, so this day isn't in your averages."}</div>`;
+  MEALS.forEach(([k,n])=>{const es=list.filter(e=>e.meal===k);
+    if(!es.length){const st=foodMealState(d,k);html+=`<div class="cal fd-open"><span><b>${n}</b><small>${st==="skip"?(k==="s"?"None":"Skipped"):st==="wait"?"Photo waiting to be read":"Not logged"}</small></span>${st==="skip"?`<button onclick="foodSkip('${d}','${k}',false).then(renderFood)">Undo</button>`:st==="wait"?"":`<button onclick="foodSkip('${d}','${k}',true).then(renderFood)">${k==="s"?"No snacks":"Skipped"}</button><button onclick="foodLogMeal('${k}')">Log</button>`}</div>`;return;}
+    const mt=sumItems(es.flatMap(e=>e.items));
     html+=`<div class="section-h">${n} · ${cal(mt.kcal)} calories</div><div class="cal fd-list">${es.map(e=>{const x=sumItems(e.items);if(e.pending)return`<div class="fd-e"><span><b>${esc(e.pending)}</b><small>⏳ waiting for an estimate · <button class="fs-link" style="padding:0;font-size:12px" onclick="foodRunPending(true,'${e.id}')">Estimate now</button> · <button class="fs-link" style="padding:0;font-size:12px;color:var(--ink-faint)" onclick="foodDelId('${e.id}')">Delete</button></small></span><span class="fd-ek">–</span></div>`;
     return`<button class="fd-e" onclick="foodOpen('${e.id}')"><span><b>${esc(e.title||e.items.map(i=>i.n).join(", "))}</b><small>${e.items.length} item${e.items.length>1?"s":""} · protein ${fr(x.p)} g${x.fib>=1?` · fiber ${fr(x.fib)} g`:""}${x.veg>=.25?` · veg ${Math.round(x.veg*2)/2}`:""}${x.fruit>=.25?` · fruit ${Math.round(x.fruit*2)/2}`:""}${e.review?` · <span style="color:var(--amber)">check grams</span>`:""}</small></span><span class="fd-ek">${fr(x.kcal)}</span></button>`;}).join("")}</div>`;});
-  if(!list.length)html+=`<div class="cal" style="margin-top:14px;color:var(--ink-faint);font-size:14px">Nothing logged ${d===today?"yet today":"on this day"}. Snap a photo, type it, or pick from the list.</div>`;
   app.innerHTML=html;
 }
 function foodBurnWhy(d){const p=dayBurnParts(ymdTs(d));return p.map(x=>`${esc(x[0])} ${cal(x[1])}`).join(" · ");}
@@ -3998,13 +4021,30 @@ function foodSummaryHtml(d,t,g){const eaten=fr(t.kcal),left=g.kcal-eaten,isT=d==
     <div class="r minus"><span>Planned deficit</span><b>−${cal(gap)}</b></div>${g.burn?`<div class="r minus"><span>Half the exercise, kept as extra deficit</span><b>−${cal(g.burn-half)}</b></div>`:""}
     <div class="r tot"><span>To eat</span><b>${cal(g.kcal)}</b></div></div>
     <div class="fd-ex">Follows your weight. No drop for 3 weeks? It offers 100 less (needs 3 weigh-ins a week).</div></details>
-   ${isT&&def>=0?"":`<div class="fd-def ${def>=0?"ok":"bad"}">${def>=0?`Actual deficit: <b>${cal(def)}</b>`:`<b>${cal(-def)}</b> over what you burned`}</div>`}
+   ${isT&&def>=0||!isT&&def>=0&&!foodDayFull(d)?"":`<div class="fd-def ${def>=0?"ok":"bad"}">${def>=0?`Actual deficit: <b>${cal(def)}</b>`:`<b>${cal(-def)}</b> over what you burned`}</div>`}
    <div class="fd-bars">${nb("Protein",t.p,g.p,"g",true)}${nb("Carbs",t.c,g.c,"g")}${nb("Fat",t.f,g.f,"g")}${nb("Fiber",t.fib,g.fib,"g",true)}${nb("Vegetables",t.veg,5,"s",true)}${nb("Fruit",t.fruit,2,"s")}</div>
    ${t.p>g.p*1.4?`<div class="fd-pn">Safe, but past about ${g.p} g protein doesn't build more muscle.</div>`:""}
    <div class="fd-note">Estimates, ±20–30%. Weighing helps.</div></div>`;}
 function foodDay(n){const [y,m,dd]=FOOD_DAY.split("-").map(Number);const x=new Date(y,m-1,dd+n);FOOD_DAY=ymdLocal(x);renderFood();}
 async function foodAdj(n){FOOD_SET.adj=(FOOD_SET.adj||0)+n;await foodSave();renderFood();}
-function mealNow(){const h=new Date().getHours();return h<11?"b":h<16?"l":h<21?"d":"s";}
+let FOOD_MEAL=null; // the meal picked with "Log" on its row, until the sheet closes
+function mealClock(){const h=new Date().getHours();return h<11?"b":h<16?"l":h<21?"d":"s";}
+// On an earlier day the clock says nothing about the meal, so start from the first one still missing.
+function mealNow(){if(FOOD_MEAL)return FOOD_MEAL;
+  if(FOOD_DAY&&FOOD_DAY<ymdLocal(new Date())){const m=MEALS.find(([k])=>foodMealState(FOOD_DAY,k)==="open");if(m)return m[0];}
+  return mealClock();}
+function foodLogMeal(k){FOOD_MEAL=k;const n=MEALS.find(x=>x[0]===k)[1];
+  foodSheet(`<h3>Log ${n.toLowerCase()}</h3><div class="fd-log"><button onclick="FOOD_WHATIF=false;foodPhoto()"><span>${gi("photo",32)}</span>Photo</button><button onclick="foodType()"><span>${gi("mic",32)}</span>Say or write</button><button onclick="foodSearch()"><span>${gi("list",32)}</span>From the list</button></div>
+   <button class="fs-link" style="display:block;margin:10px auto 0;min-height:44px" onclick="foodSheetClose()">Cancel</button>`);}
+/* The days left out of the averages, to complete in a few taps. The list stays as it was when opened, so a finished day shows that it counts now. */
+let FR_DAYS=[];
+function foodReview(){FR_DAYS=foodPartDays();foodReviewDraw();}
+function foodReviewDraw(){const sc=document.querySelector("#foodSheet .fs-card"),y=sc?sc.scrollTop:0;
+  foodSheet(`<h3>Days left out</h3><p class="fs-p" style="margin-top:-4px">Tap the meals you skipped. Ate something you didn't log? Add it, or leave the day out.</p>
+   ${FR_DAYS.map(d=>{const full=foodDayFull(d);return`<div class="fr-d"><div class="fr-t"><b>${new Date(d+"T12:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</b><small>${full?"<b>Counts now</b> · ":""}${cal(dayTotals(d).kcal)} calories logged</small></div>
+    <div class="fr-ch">${MEALS.map(([k,n])=>{const st=foodMealState(d,k);return st==="log"?"":st==="wait"?`<button disabled>${n}: waiting for an estimate</button>`:`<button class="${st==="skip"?"on":""}" aria-pressed="${st==="skip"}" onclick="foodSkip('${d}','${k}',${st!=="skip"}).then(foodReviewDraw)">${st==="skip"?"✓ ":""}${k==="s"?"No snacks":"Skipped "+n.toLowerCase()}</button>`;}).join("")}<button class="fs-link" onclick="foodSheetClose();FOOD_DAY='${d}';TAB='food';renderHome();scrollToTop()">Add food</button></div></div>`;}).join("")}
+   <button class="fs-b" style="width:100%;margin-top:10px" onclick="foodSheetClose();renderHome()">Done</button>`);
+  const c=document.querySelector("#foodSheet .fs-card");if(c)c.scrollTop=y;}
 
 /* ---- photo: one or more of the same meal, then an explicit send ---- */
 function foodPhoto(){let i=document.getElementById("fdPick");if(!i){i=document.createElement("input");i.type="file";i.accept="image/*";i.multiple=true;i.id="fdPick";i.style.display="none";document.body.appendChild(i);
@@ -4034,7 +4074,7 @@ async function foodSend(){
   const note=(document.getElementById("fsNote")||{}).value||"";const photos=FOOD_PHOTOS.slice();
   foodWait("Reading your meal…");
   try{const j=await foodAsk({mode:"photo",photos,note,calib:calibText(),foods:foodFoodsList()});
-    FOOD_PHOTOS=[];const wi=FOOD_WHATIF;FOOD_WHATIF=false;foodResult({id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:j.title||"",items:j.items.map(fromAI),note:j.note,isNew:true,whatif:wi});}
+    FOOD_PHOTOS=[];const wi=FOOD_WHATIF;FOOD_WHATIF=false;foodResult({id:"f"+Date.now(),t:Date.now(),meal:wi?mealClock():mealNow(),title:j.title||"",items:j.items.map(fromAI),note:j.note,isNew:true,whatif:wi});}
   catch(e){
     if(FOOD_WHATIF&&e.status!==401){FOOD_PHOTOS=[];FOOD_WHATIF=false;foodSheet(`<h3>Can't check it right now</h3><p class="fs-p">${e.status===429?"Reading a photo needs the AI, and today's free allowance is used up (it resets at "+aiReset()+"). Describe it in words instead: foods in your index are worked out without the AI.":esc(e.message)}</p><button class="fs-b" style="width:100%" onclick="foodWhatIf()">Describe it instead</button><button class="fs-link" style="display:block;margin:10px auto 0" onclick="foodSheetClose()">Close</button>`);return;}
     if(e.status===429||e.status===401||e.status===0||e.status===503){await foodPark(photos,note);FOOD_PHOTOS=[];foodSheet(`<h3>${e.status===429?"Today's free AI allowance is used up":"Saved for later"}</h3><p class="fs-p">${e.status===429?"":esc(e.message)+" "}Your photos are saved on this phone and will be read automatically when the AI is reachable${e.status===429?" (after ${aiReset()})":""}. They're deleted right after.</p><button class="fs-b" style="width:100%" onclick="foodSheetClose();renderFood()">OK</button>`);return;}
@@ -4068,7 +4108,7 @@ function foodWhatIf(){FOOD_WHATIF=false;
    <button class="fs-b" style="width:100%" onclick="foodWhatGo()">Check it</button><button class="fs-b2" style="width:100%;margin-top:8px" onclick="FOOD_WHATIF=true;foodPhoto()">📷 Check a photo instead</button>
    <button class="fs-link" style="display:block;margin:10px auto 0" onclick="foodSheetClose()">Cancel</button>`);setTimeout(()=>{const t=document.getElementById("fsWi");if(t)t.focus();},50);}
 async function foodWhatGo(){const note=document.getElementById("fsWi").value.trim();if(!note)return;
-  const loc=foodParse(note),mk=(items,extra)=>foodResult(Object.assign({id:"f"+Date.now(),t:Date.now(),meal:mealNow(),title:note.slice(0,60),items,isNew:true,whatif:true},extra||{}));
+  const loc=foodParse(note),mk=(items,extra)=>foodResult(Object.assign({id:"f"+Date.now(),t:Date.now(),meal:mealClock(),title:note.slice(0,60),items,isNew:true,whatif:true},extra||{}));
   if(!loc.left.length){mk(loc.items,{note:"From your food index. No AI used."});return;}
   foodWait("Working it out…");
   try{const j=await foodAsk({mode:"text",note:loc.left.join(", "),calib:calibText(),foods:foodFoodsList()});const ai=j.items.map(fromAI);
@@ -4298,20 +4338,21 @@ function foodIdeaLog(k){const m=FOOD_IDEAS.meals[k];const items=m.items.map(i=>{
 /* ---- when the free allowance runs out: photos wait in IndexedDB, then are read and deleted ---- */
 function foodDB(){return new Promise((res,rej)=>{const r=indexedDB.open("gymbuddy-food",1);r.onupgradeneeded=()=>r.result.createObjectStore("q",{keyPath:"id"});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
 async function foodQ(mode,fn){const db=await foodDB();return new Promise((res,rej)=>{const tx=db.transaction("q",mode),st=tx.objectStore("q");const r=fn(st);tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error);});}
-let FOOD_QN=0;function foodQueueCount(){return FOOD_QN;}
-async function foodPark(photos,note){try{await foodQ("readwrite",st=>st.put({id:"q"+Date.now(),photos,note,meal:mealNow(),d:ymdLocal(new Date()),t:Date.now()}));FOOD_QN++;}catch(e){}}
+let FOOD_QN=0,FOOD_QL=[]; // FOOD_QL: which day and meal each waiting photo belongs to
+function foodQueueCount(){return FOOD_QN;}
+async function foodPark(photos,note){try{const q={id:"q"+Date.now(),photos,note,meal:mealNow(),d:FOOD_DAY||ymdLocal(new Date()),t:Date.now()};await foodQ("readwrite",st=>st.put(q));FOOD_QN++;FOOD_QL.push({id:q.id,d:q.d,meal:q.meal});}catch(e){}}
 let foodQBusy=false;
 async function foodRunQueue(manual){if(foodQBusy)return;foodQBusy=true;
-  try{const all=await foodQ("readonly",st=>st.getAll())||[];FOOD_QN=all.length;
+  try{const all=await foodQ("readonly",st=>st.getAll())||[];FOOD_QN=all.length;FOOD_QL=all.map(q=>({id:q.id,d:q.d,meal:q.meal}));
     for(const q of all){let j;try{j=await foodAsk({mode:"photo",photos:q.photos,note:q.note,calib:calibText(),foods:foodFoodsList()},false,!manual);}catch(e){if(manual)showAlert(e.status===429?"Today's free allowance (shared with Drape) is used up. It resets at about "+aiReset()+".":e.message);if(AI_STOP.has(e.status))break;continue;}
       const e={id:"f"+q.t,t:q.t,meal:q.meal,title:j.title||"",items:j.items.map(fromAI),review:true,d:q.d};FOOD[q.d]=dayFoods(q.d).concat([e]).sort((a,b)=>a.t-b.t);await foodSave();
-      await foodQ("readwrite",st=>st.delete(q.id));FOOD_QN--;}
+      await foodQ("readwrite",st=>st.delete(q.id));FOOD_QN--;FOOD_QL=FOOD_QL.filter(x=>x.id!==q.id);}
   }catch(e){}foodQBusy=false;if(TAB==="food")renderFood();}
 
 /* ---- Progress: calories eaten vs target, last 14 days ---- */
 /* Food progress: calories eaten and the deficit by day, week or month. Today is shown but left out of
    week and month averages until it's over. Deficit = what the body burns (rest x 1.35 + exercise) minus eaten. */
-function foodDayRow(d){const es=dayFoods(d).filter(e=>!e.pending&&e.items.length);if(!es.length)return null;const g=foodTargets(d),e=fr(sumItems(es.flatMap(x=>x.items)).kcal);
+function foodDayRow(d){if(!foodDayFull(d))return null;const es=dayFoods(d);const g=foodTargets(d),e=fr(sumItems(es.flatMap(x=>x.items)).kcal);
   return{d,e,g:g.kcal,burn:g.even,def:g.even-e};}
 function foodPeriods(per){const today=ymdLocal(new Date()),first=Object.keys(FOOD).filter(d=>foodDayRow(d)).sort()[0];if(!first)return[];
   const out=[];const N=per==="day"?14:per==="week"?8:6;const now=new Date();
@@ -6469,7 +6510,7 @@ const verEl=document.getElementById("verBadge");if(verEl)verEl.textContent=APP_V
   // v53 routine revision: clear the old per-day order overrides once so the new default routine (PLAN) applies.
   if((SETTINGS.routineRev||0)<53){["A1","A2","B1","B2"].forEach(d=>{delete SETTINGS.dayOrder[d];});SETTINGS.routineRev=53;await sset("settings",SETTINGS);}
   applyTheme();
-  HISTORY=await sget("history",[]);NOTES=await sget("notes",{});BACKMETA=await sget("backupMeta",{at:0,count:0,lastError:null,lastAttempt:0});PROFILE=await sget("profile",PROFILE);TENNIS=await sget("tennis",[]);WEIGHTS=await sget("weights",[]);FOOD=await sget("food",{});FOOD_CALIB=await sget("foodCalib",[]);DISHES=await sget("dishes",[]);MY_FOODS=await sget("myFoods",[]);MY_ALIAS=await sget("myAlias",{});AI_WHY=await sget("aiWhy",null);FOOD_SET=Object.assign({protein:110,adj:0},await sget("foodSet",{}));await foodImportOnce();setTimeout(()=>foodQ("readonly",st=>st.count()).then(n=>{FOOD_QN=n||0;if(FOOD_QN)foodRunQueue(false);}).catch(()=>{}).then(()=>{if(foodPendingList().length)foodRunPending(false);}),1500);CARDIO=await sget("cardio",[]);CARDIO_LIVE=await sget("cardioLive",null);CUSTOM_EX=await sget("customEx",[]);CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});applyRoutine(await sget("routine",null));updateProfileBtnState();
+  HISTORY=await sget("history",[]);NOTES=await sget("notes",{});BACKMETA=await sget("backupMeta",{at:0,count:0,lastError:null,lastAttempt:0});PROFILE=await sget("profile",PROFILE);TENNIS=await sget("tennis",[]);WEIGHTS=await sget("weights",[]);FOOD=await sget("food",{});FOOD_CALIB=await sget("foodCalib",[]);DISHES=await sget("dishes",[]);MY_FOODS=await sget("myFoods",[]);MY_ALIAS=await sget("myAlias",{});AI_WHY=await sget("aiWhy",null);FOOD_SET=Object.assign({protein:110,adj:0},await sget("foodSet",{}));await foodImportOnce();setTimeout(()=>foodQ("readonly",st=>st.getAll()).then(a=>{FOOD_QL=(a||[]).map(q=>({id:q.id,d:q.d,meal:q.meal}));FOOD_QN=FOOD_QL.length;if(FOOD_QN)foodRunQueue(false);}).catch(()=>{}).then(()=>{if(foodPendingList().length)foodRunPending(false);}),1500);CARDIO=await sget("cardio",[]);CARDIO_LIVE=await sget("cardioLive",null);CUSTOM_EX=await sget("customEx",[]);CUSTOM_EX.forEach(e=>{NAME_INDEX[e.n]=e;LIB[e.n]=e;});applyRoutine(await sget("routine",null));updateProfileBtnState();
   if(!SETTINGS.fixJul5Reps){
     let fixed=false;
     HISTORY.forEach(h=>{const d=new Date(h.date);if(h.day!=="B1"||d.getFullYear()!==2026||d.getMonth()!==6||d.getDate()!==5)return;
